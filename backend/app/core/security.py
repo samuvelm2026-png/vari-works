@@ -1,0 +1,63 @@
+"""
+Auth primitives: password hashing and JWT issuing/verification.
+
+This replaces the prototype's AWS Cognito / Firebase dependency with a
+self-contained JWT auth system so the backend has no mandatory external
+identity provider. If you later want Cognito or another IdP in front of
+this, swap `create_access_token` / `decode_token` for calls to that
+provider and keep the `get_current_user` dependency shape the same so
+nothing downstream has to change.
+"""
+from datetime import datetime, timedelta, timezone
+from typing import Any, Optional
+
+from jose import JWTError, jwt
+from passlib.context import CryptContext
+
+from app.core.config import settings
+
+pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
+
+
+def hash_password(plain_password: str) -> str:
+    return pwd_context.hash(plain_password)
+
+
+def verify_password(plain_password: str, hashed_password: str) -> bool:
+    return pwd_context.verify(plain_password, hashed_password)
+
+
+def create_token(subject: str, expires_delta: timedelta, extra_claims: Optional[dict[str, Any]] = None, token_type: str = "access") -> str:
+    now = datetime.now(timezone.utc)
+    payload = {
+        "sub": subject,
+        "iat": now,
+        "exp": now + expires_delta,
+        "type": token_type,
+    }
+    if extra_claims:
+        payload.update(extra_claims)
+    return jwt.encode(payload, settings.JWT_SECRET_KEY, algorithm=settings.JWT_ALGORITHM)
+
+
+def create_access_token(user_id: str, company_id: Optional[str] = None, *, session_version: int = 0, admin_revision: Optional[str] = None) -> str:
+    return create_token(
+        subject=user_id,
+        expires_delta=timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES),
+        extra_claims={"sv": session_version, "company_id": company_id, "admin_revision": admin_revision},
+        token_type="access",
+    )
+
+
+def create_refresh_token(user_id: str, *, session_version: int = 0, admin_revision: Optional[str] = None) -> str:
+    return create_token(
+        subject=user_id,
+        expires_delta=timedelta(days=settings.REFRESH_TOKEN_EXPIRE_DAYS),
+        extra_claims={"sv": session_version, "admin_revision": admin_revision},
+        token_type="refresh",
+    )
+
+
+def decode_token(token: str) -> dict[str, Any]:
+    """Raises jose.JWTError on invalid/expired token -- caller converts to HTTP 401."""
+    return jwt.decode(token, settings.JWT_SECRET_KEY, algorithms=[settings.JWT_ALGORITHM])

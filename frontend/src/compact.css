@@ -1,0 +1,481 @@
+@media screen {
+  :root {
+    --vw-nav: 208px;
+    --vw-space: 9px;
+  }
+  [data-spacing="relaxed"] {
+    --vw-space: 15px;
+  }
+  #workspace-navigation {
+    width: var(--vw-nav);
+  }
+  #workspace-navigation > div:first-child,
+  header.workspace-topbar {
+    height: 56px;
+  }
+  #workspace-navigation > div:first-child {
+    padding-inline: 12px 6px;
+  }
+  #workspace-navigation > div:first-child span:first-child {
+    width: 36px;
+    height: 36px;
+  }
+  #workspace-navigation > div:first-child span:last-child {
+    font-size: 17px;
+  }
+  #workspace-navigation nav {
+    padding: 12px 8px;
+  }
+  #workspace-navigation nav > div + div {
+    margin-top: 5px;
+  }
+  #workspace-navigation .nav-heading,
+  #workspace-navigation nav a[href="/"] {
+    font-size: 14px;
+    gap: 8px;
+    padding: 9px 8px;
+    line-height: 21px;
+  }
+  #workspace-navigation nav a {
+    font-size: 13px;
+    padding: 8px 5px 8px 12px;
+    gap: 8px;
+    line-height: 20px;
+  }
+  #workspace-navigation nav a svg,
+  #workspace-navigation .nav-heading svg:first-child {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+  }
+  #workspace-navigation nav a .truncate {
+    white-space: normal;
+  }
+  @media (min-width: 768px) {
+    #workspace-navigation[data-closed="true"] {
+      margin-left: calc(-1 * var(--vw-nav));
+      transform: translateX(-100%);
+    }
+    #workspace-navigation[data-closed="false"] + div {
+      --activity-left: calc(var(--vw-nav) + 24px);
+    }
+  }
+  .workspace-topbar .vw-jump,
+  .workspace-topbar .vw-tool,
+  .workspace-topbar nav {
+    font-size: 13px;
+  }
+  .workspace-topbar .vw-jump {
+    height: 34px;
+    padding-block: 5px;
+  }
+  #preferences {
+    position: fixed;
+    inset: 0 0 0 auto;
+    margin: 0;
+    width: min(390px, 100%);
+    height: 100dvh;
+    max-width: 100%;
+    max-height: none;
+    background: white;
+    color: #321d42;
+    font-size: 13px;
+    overflow: auto;
+    box-shadow: -10px 0 38px #2406331a;
+  }
+  #preferences::backdrop {
+    background: #19052945;
+  }
+  .prefs-head {
+    position: sticky;
+    top: 0;
+    background: var(--canvas);
+    padding: 18px 20px;
+    border-bottom: 1px solid var(--rule);
+    z-index: 1;
+  }
+  #preferences .vw-x:hover,
+  #preferences a:hover {
+    background: #eee5f7;
+  }
+  .prefs-search {
+    display: flex;
+    align-items: center;
+    background: white;
+    gap: 8px;
+    padding: 0 11px;
+    border: 1px solid var(--rule);
+    border-radius: 9px;
+  }
+  .prefs-search:focus-within {
+    border-color: var(--plum);
+    box-shadow: 0 0 0 2px #57297f14;
+  }
+  #preferences input[type="search"] {
+    width: 100%;
+    height: 37px;
+    outline: none;
+    border: 0;
+    background: transparent;
+    font-size: 13px;
+  }
+  #preferences section {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--rule);
+  }
+  #preferences h3 {
+    font-size: 11px;
+    letter-spacing: 0.09em;
+    color: #786786;
+    font-weight: 700;
+    text-transform: uppercase;
+    margin-bottom: 7px;
+  }
+  #preferences label {
+    padding: 7px 0;
+    font-size: 13px;
+    border: none;
+  }
+  #preferences select {
+    width: 138px;
+    font-size: 12px;
+    padding: 6px 8px;
+  }
+  #preferences a {
+    display: flex;
+    gap: 11px;
+    align-items: center;
+    padding: 10px 7px;
+    border-radius: 7px;
+    font-weight: 500;
+  }
+  #preferences a svg:last-child {
+    margin-left: auto;
+    color: #887590;
+  }
+  .prefs-reset {
+    margin-top: 8px;
+    color: var(--plum);
+    font-weight: 600;
+  }
+  :is(.data-table, .vw-table table, .line-table) :is(th, td) {
+    font-size: 13px;
+    line-height: 1.45;
+    font-variant-numeric: tabular-nums;
+    vertical-align: middle;
+  }
+  :is(.data-table, .vw-table table, .line-table) th {
+    font-size: 12px;
+    letter-spacing: 0.01em;
+    font-weight: 600;
+  }
+  :is(.data-table, .vw-table table, .line-table)
+    :is(button, a, .badge, .input) {
+    font-size: 12.5px;
+  }
+  .data-table :is(th, td) {
+    padding: var(--vw-space) 11px;
+  }
+  @media (min-width: 701px) {
+    .vw-table table :is(th, td) {
+      padding: var(--vw-space) 12px;
+    }
+    .vw-table
+      table
+      :is(
+        [data-heading="Total"],
+        [data-heading="Amount"],
+        [data-heading="Balance"],
+        [data-heading="Rate"],
+        [data-heading="Qty"],
+        [data-heading="Paid"],
+        [data-heading="Tax"]
+      ) {
+      text-align: right;
+    }
+  }
+  .invoice-filters {
+    display: grid;
+    gap: 10px;
+    align-items: end;
+    margin-bottom: 16px;
+    grid-template-columns: minmax(215px, 1fr) 143px 143px 157px auto auto;
+  }
+  .invoice-filters .search-field {
+    width: 100%;
+    font-size: 13px;
+  }
+  .invoice-filters :is(.input, .btn-secondary) {
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+    height: 37px;
+    font-size: 13px;
+    padding-block: 6px;
+  }
+  .invoice-filters .btn-secondary {
+    padding-inline: 12px;
+  }
+  .invoice-directory.card {
+    padding: 0;
+    overflow: hidden;
+    container-type: inline-size;
+  }
+  .invoice-directory.card > div {
+    margin-inline: 0;
+  }
+  .invoice-directory .data-table :is(th, td) {
+    padding: var(--vw-space) 9px;
+  }
+  .invoice-directory .data-table :is(th, td):first-child {
+    padding-left: 14px;
+  }
+  .invoice-directory .data-table :is(th, td):last-child {
+    padding-right: 14px;
+  }
+  .invoice-directory .data-table td[data-title="Party"] {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    max-width: 20ch;
+    min-width: 9ch;
+  }
+  .invoice-directory .invoice-action {
+    gap: 5px;
+    padding: 6px 8px;
+    font-size: 12px;
+  }
+  .invoice-directory .invoice-action svg {
+    flex: none;
+  }
+  @container (max-width:988px) {
+    .invoice-directory .invoice-action span {
+      display: none;
+    }
+    .invoice-directory .invoice-action {
+      padding: 8px;
+    }
+  }
+  @container (max-width:842px) {
+    .invoice-directory .data-table {
+      min-width: 0;
+    }
+    .invoice-directory .data-table thead {
+      position: absolute;
+      clip-path: inset(100%);
+      height: 1px;
+      width: 1px;
+      overflow: hidden;
+    }
+    .invoice-directory .data-table :is(table, tbody) {
+      display: block;
+    }
+    .invoice-directory .data-table tr {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+      gap: 10px;
+      padding: 14px;
+    }
+    .invoice-directory .data-table tr:nth-child(even) {
+      background: #faf8fd;
+    }
+    .invoice-directory .data-table tr td[data-title] {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      max-width: none;
+      min-width: 0;
+      padding: 0;
+      text-align: left;
+    }
+    .invoice-directory .data-table td::before {
+      content: attr(data-title);
+      color: #766685;
+      font-size: 11px;
+      font-weight: 500;
+    }
+    .invoice-directory .data-table tr td[data-title="Actions"] {
+      flex-direction: row;
+      grid-column: 1/-1;
+      gap: 8px;
+    }
+    .invoice-directory td[data-title="Actions"]::before {
+      display: none;
+    }
+    .invoice-directory .invoice-action span {
+      display: inline;
+    }
+    .invoice-directory .invoice-action {
+      margin: 0;
+    }
+  }
+  @media (max-width: 1130px) {
+    .invoice-filters {
+      grid-template-columns: repeat(4, 1fr);
+    }
+    .invoice-filters .search-field {
+      grid-column: 1/-1;
+    }
+    .invoice-filters .btn-secondary {
+      grid-row: 3;
+    }
+    .invoice-filters input[type="month"] {
+      grid-column: span 2;
+    }
+  }
+  @media (max-width: 600px) {
+    .invoice-filters {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .invoice-filters .btn-secondary {
+      grid-row: 4;
+    }
+    .invoice-filters :is(.input, .btn-secondary) {
+      height: 42px;
+    }
+  }
+}
+@media screen {
+  #workspace-navigation .nav-toggle {
+    gap: 6px;
+    padding-right: 4px;
+    letter-spacing: -0.015em;
+  }
+  #workspace-navigation .nav-toggle svg:last-child {
+    width: 13px;
+  }
+  .vw-route h1.text-3xl,
+  .vw-route .vw-title h1 {
+    font-size: 26px;
+  }
+  .vw-route h1.text-3xl + p {
+    font-size: 13px;
+  }
+  .invoice-directory .data-table td[data-title="Party"] {
+    min-width: 7ch;
+  }
+  @media (max-width: 600px) {
+    .vw-route h1.text-3xl {
+      font-size: 23px;
+    }
+  }
+}
+
+/* Collapsed workspace. Keep a shortcut to home above the six section icons. */
+@media screen {
+  .vw-rail {
+    display: flex;
+    flex-direction: column;
+    flex: 0 0 60px;
+    align-items: center;
+    background: #2e0d42;
+    color: #eadcf5;
+    min-height: 0;
+  }
+  .vw-rail .rail-home,
+  .vw-rail nav button {
+    display: grid;
+    place-items: center;
+    position: relative;
+    width: 42px;
+    height: 42px;
+    border-radius: 11px;
+    flex: none;
+    transition:
+      background-color 0.16s,
+      color 0.16s;
+  }
+  .vw-rail .rail-home {
+    margin: 7px 0;
+  }
+  .vw-rail nav {
+    border-top: 1px solid #ffffff20;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 7px;
+    width: 100%;
+    padding: 12px 0;
+  }
+  .vw-rail
+    :is(.rail-home, button):is(:hover, :focus-visible, [aria-expanded="true"]) {
+    background: #ffffff20;
+    color: white;
+  }
+  .vw-rail :is(.rail-home[aria-current="page"], button[data-active="true"]) {
+    color: white;
+    background: #593568;
+  }
+  .vw-rail
+    :is(.rail-home[aria-current="page"], button[data-active="true"])::before {
+    content: "";
+    position: absolute;
+    left: -9px;
+    width: 3px;
+    height: 21px;
+    border-radius: 0 4px 4px 0;
+    background: #f5b8ff;
+  }
+  .rail-links {
+    position: fixed;
+    inset: auto;
+    margin: 0;
+    background: white;
+    border: 1px solid var(--rule);
+    color: #321d42;
+    max-height: calc(100dvh - 16px);
+    overflow: auto;
+    width: min(230px, calc(100vw - 76px));
+    padding: 7px;
+    border-radius: 14px;
+    box-shadow: 0 10px 32px #2e0d4228;
+  }
+  .rail-links strong,
+  .rail-links a {
+    display: block;
+    padding: 10px 12px;
+    font-size: 13px;
+  }
+  .rail-links strong {
+    font-size: 14px;
+    border-bottom: 1px solid var(--rule);
+    margin-bottom: 5px;
+  }
+  .rail-links a {
+    border-radius: 8px;
+  }
+  .rail-links a:is(:hover, :focus-visible, [aria-current="page"]) {
+    background: var(--canvas);
+    color: var(--plum);
+  }
+  .rail-links a[aria-current="page"] {
+    font-weight: 650;
+  }
+  .vw-rail + div {
+    --activity-left: 78px;
+  }
+  @media (max-width: 767px) {
+    .vw-rail {
+      display: none;
+    }
+  }
+  @media (max-width: 1023px) {
+    .vw-rail {
+      flex-basis: 56px;
+    }
+  }
+  @media (max-height: 410px) {
+    .vw-rail nav {
+      gap: 2px;
+      padding: 4px 0;
+    }
+  }
+}
+
+@media screen and (min-width:768px) and (max-width:1023px) {
+  #workspace-navigation[data-closed="false"] + div .vw-jump {display:none}
+}

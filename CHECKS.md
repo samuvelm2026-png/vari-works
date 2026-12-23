@@ -1,0 +1,7 @@
+# Checks performed
+
+- Vite production build passed. The PDF module still triggers the large-chunk advisory.
+- Fresh PostgreSQL 16 migration through 20261222_billing succeeded. 33 pytest tests passed including one multi-step workspace integration test. Dependency deprecation warnings remain.
+- API checks exercised registration, login, tenant denial, contacts, catalogue, quotes, portal decisions, invoice conversion, repeat-conversion rejection, partial and full payment, overpayment rejection, refund, commercial credit, recurring invoice generation, portal view history, messages, a project, timesheet approval, expense attachment retrieval, vendor orders, challans, drafts, sales and purchase filters, item totals and design settings. Email calls used a mock. Portal verification was seeded in the disposable test DB.
+- Chromium walkthrough against local services used a test company, browser login, new customer, quote, Sent, Accepted, invoice conversion, recording ₹118 and downloading a PDF. The downloaded sample had one A4 page. Checked dashboard, collections, customers, invoice editor and business reports at 390px. New record tables use stacked labels on small screens.
+- These were selected workflow checks. No full 150-action acceptance test, production credentials, external settlement, GST submission, live SMTP delivery, long-running cron, load test, production data migration or Docker Desktop run was performed.

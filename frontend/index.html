@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#2B1046" />
+    <title>VariWorks</title>
+  </head>
+  <body>
+    <style>
+      #vw-start{position:fixed;inset:0;z-index:9999;display:grid;place-content:center;justify-items:center;gap:16px;background:#F7F6FA;color:#2B1046;font:600 24px system-ui;transition:opacity .18s}
+      #vw-start img{object-fit:contain}
+      #vw-start span{height:3px;width:136px;background:#EEE5F7;overflow:hidden;border-radius:4px}
+      #vw-start span::after{content:"";display:block;height:100%;width:45%;background:#57297F;animation:vw-wait 1s ease-in-out infinite alternate}
+      @keyframes vw-wait{to{transform:translateX(123%)}}
+      #vw-start.ready{opacity:0;pointer-events:none}
+      @media(prefers-reduced-motion:reduce){#vw-start{transition:none}#vw-start span::after{animation:none;width:100%}}
+      @media print{#vw-start{display:none}}
+    </style>
+    <div id="vw-start" role="status" aria-label="Opening VariWorks">
+      <img src="/src/assets/logo.png" width="76" height="76" alt="" />
+      VariWorks
+      <span></span>
+    </div>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

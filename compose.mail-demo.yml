@@ -1,0 +1,16 @@
+services:
+  mail:
+    image: axllent/mailpit:v1.22
+    ports:
+      - "127.0.0.1:8025:8025"
+  api:
+    environment:
+      APP_ENV: development
+      EMAIL_PROVIDER: smtp
+      SMTP_HOST: mail
+      SMTP_PORT: 1025
+      SMTP_FROM: variwork@example.test
+      SMTP_TLS: plain
+      SMTP_USER: ""
+      SMTP_PASSWORD: ""
+      FRONTEND_ORIGIN: http://localhost:5173

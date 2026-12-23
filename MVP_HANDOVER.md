@@ -1,0 +1,11 @@
+# VariWork MVP stabilization — partial release candidate
+
+Changes: active company and mutation permission checks; cancelled/draft exclusion; date-based invoice numbering and missing sequence table migration; atomic bulk import and basic CSV validation; supplier reference field and migration; OCR purchase form handoff (GSTIN only); separate input/output report taxes; dashboard chart scaling; revised B2C classification; conservative unverified ITC exclusion; company GSTIN passed to external stubs; sales-only e-invoice candidate filtering.
+
+Not complete: live GSTN/GSP/IRP/EWB/payment integrations, GSTR-2B import/matching and eligibility, tax-head credit utilization, statutory rate master and place-of-supply rules, credit/debit notes, PDF, accounting/inventory, full OCR extraction and attachment linkage, full bulk grouping and persistent dedupe, filing history and compliance notifications, complete role management. Existing invoice references and FY values are not rewritten. The local tax estimates are not filing/payment advice. Verify statutory rules with a GST professional.
+
+Verification: existing 26 Python tests pass; Python compileall passes. API startup blocked in this environment by missing asyncpg; frontend build blocked by missing npm offline cache; PostgreSQL/Docker not available here. New migrations and UI changes not runtime tested. Do not treat as production-ready.
+
+Windows: extract, open vari-works in VS Code, install/start Docker Desktop. Copy backend/.env.example to backend/.env and frontend/.env.example to frontend/.env if absent. Set a strong JWT secret. Run docker compose up --build. Check docker compose logs api and http://localhost:8000/health; frontend http://localhost:5173. Back up any existing database before migration. Never run docker compose down -v on a database you want to retain.
+
+Acceptance: register, add company, create sales and purchase, verify numbering and supplier reference, cancel invoice and verify dashboard/returns, test invalid bulk batch and verify no invoices persisted, scan bill and review purchase form, verify unverified ITC is not deducted, confirm external integrations report unavailable. Run docker compose exec api python -m pytest -q and docker compose exec web npm run build.

@@ -1,0 +1,7 @@
+# Round 2
+- Manual normalized GSTR-2B CSV import and comparison, stored per company and period. Migration 20261129_itc. Upload replaces existing period; audit event recorded. CSV header: supplier_gstin,invoice_number,invoice_date,cgst,sgst,igst. Exact date and tax-head matching, duplicate local and missing records flagged. Only purchases dated in selected month are compared; earlier-period invoices require manual review. No direct portal JSON support or statutory eligibility determination. Do not use matched totals as verified credit.
+- Invoice detail Print / Save PDF via browser print dialog, includes company and supplier reference. Not a certified tax invoice PDF engine.
+- POST /api/v1/payments/estimate-utilization: illustrative tax-head allocation for user-entered eligible credits; not connected to actual challans or returns. No frontend for this endpoint. Existing conservative zero unverified ITC behavior retained.
+- 30 Python unit tests passed; syntax compiled. Database migrations, live API and frontend build not verified.
+- Pending: official government integrations, verified ITC eligibility and ledgers, credit/debit notes, master data, full OCR, notifications, accounting/inventory. No claim of production readiness.
+- Back up existing DB, run alembic upgrade head (Docker startup may run migrations; check logs), then test company isolation and manual upload, comparison, and print.

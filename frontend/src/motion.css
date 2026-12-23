@@ -1,0 +1,199 @@
+/* Route content changes independently of the persistent header and navigation. */
+@keyframes vw-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes vw-drawer {
+  from {
+    opacity: 0;
+    transform: translateX(28px);
+  }
+}
+@keyframes vw-open {
+  from {
+    opacity: 0;
+    transform: translateY(-5px) scale(0.99);
+  }
+}
+@keyframes vw-sheen {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+@keyframes vw-rotate {
+  to {
+    transform: rotate(1turn);
+  }
+}
+button[aria-busy="true"]::before {
+  content: "";
+  width: 1em;
+  height: 1em;
+  display: inline-block;
+  flex: none;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: vw-rotate 0.72s linear infinite;
+}
+button[aria-busy="true"] > svg {
+  display: none;
+}
+.vw-skeleton {
+  container-type: inline-size;
+  pointer-events: none;
+  min-width: 0;
+}
+.sk-dashboard {
+  padding-top: 14px;
+}
+.sk-metrics {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 9px;
+}
+.sk-metrics > div,
+.sk-table,
+.sk-chart {
+  background: white;
+  border: 1px solid var(--rule);
+  border-radius: 15px;
+  padding: 16px;
+  overflow: hidden;
+}
+.sk-chart {
+  margin: 18px 0;
+  padding: 22px;
+}
+.vw-skeleton i,
+.sk-chart > div {
+  display: block;
+  position: relative;
+  overflow: hidden;
+  background: #f1ebf6;
+  border-radius: 7px;
+  height: 13px;
+}
+.sk-metrics i:first-child {
+  height: 32px;
+  width: 32px;
+}
+.sk-metrics i:nth-child(2) {
+  width: 74%;
+  margin: 16px 0 10px;
+}
+.sk-metrics i:last-child {
+  height: 21px;
+}
+.sk-chart i:first-child {
+  width: 36%;
+  height: 20px;
+}
+.sk-chart i + i {
+  margin: 18px 0;
+  width: 55%;
+}
+.sk-chart > div {
+  height: 238px;
+  background: repeating-linear-gradient(
+    to bottom,
+    #f1ebf6 0 1px,
+    transparent 1px 47px
+  );
+}
+.sk-table > div {
+  display: grid;
+  grid-template-columns: 2fr 3fr 2fr 1fr;
+  gap: 7%;
+  padding: 18px 0;
+}
+.sk-table > div + div {
+  border-top: 1px solid #f7f3fb;
+}
+.sk-table > div:nth-child(even) i {
+  width: 78%;
+}
+.sk-panel .sk-table {
+  border: 0;
+  padding: 0;
+}
+.sk-panel .sk-table > div {
+  grid-template-columns: 2fr 1fr;
+}
+.sk-panel i:nth-child(n + 3) {
+  display: none;
+}
+.sk-invoice {
+  max-width: 800px;
+  margin: 28px auto;
+}
+.sk-invoice .sk-table > div:first-child {
+  padding-bottom: 100px;
+}
+@container (max-width:920px) {
+  .sk-metrics {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@container (max-width:500px) {
+  .sk-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .sk-metrics > div {
+    padding: 12px;
+  }
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  .vw-route,
+  .auth-surface > section,
+  .auth-surface > form {
+    animation: vw-enter 0.2s ease-out;
+  }
+  .vw-skeleton i::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      100deg,
+      transparent 10%,
+      #ffffffaa,
+      transparent 90%
+    );
+    animation: vw-sheen 1.5s ease-in-out infinite;
+  }
+  .vw-flyout:popover-open,
+  .account-dropdown {
+    animation: vw-open 0.16s ease-out;
+  }
+  dialog[open] {
+    animation: vw-drawer 0.21s ease-out;
+  }
+  #workspace-navigation .nav-toggle svg {
+    transition: transform 0.2s;
+  }
+  #workspace-navigation .nav-toggle[aria-expanded="true"] + div {
+    animation: vw-enter 0.16s ease-out;
+  }
+  .dash-bars > div small {
+    transition: opacity 0.14s;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+@media print {
+  .vw-skeleton {
+    display: none;
+  }
+}

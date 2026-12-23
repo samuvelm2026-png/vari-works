@@ -1,0 +1,399 @@
+.vw-login {
+  --violet: #610d88;
+  --dark: #26052f;
+  --muted: #53495c;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  color: var(--dark);
+  background:
+    radial-gradient(ellipse at 32% 80%, #f0dbff, transparent 56%),
+    linear-gradient(#fbf5ff, #f6edff);
+  font-size: clamp(14px, 1.24vw, 19px);
+  line-height: 1.4;
+}
+.vw-login header,
+.vw-login footer {
+  background: #fff;
+  border-bottom: 1px solid #cfabdc;
+}
+.vl-bar,
+.vw-login main {
+  width: min(94%, 1500px);
+  margin: auto;
+  display: flex;
+  align-items: center;
+}
+.vl-bar {
+  padding: clamp(10px, 1vw, 17px) 0;
+  justify-content: space-between;
+  font-weight: 530;
+}
+.vl-bar :is(a, button),
+.vl-bar nav,
+.vl-submit,
+.vl-options,
+.vl-options label,
+.vl-field,
+.vl-item {
+  display: flex;
+  align-items: center;
+  gap: 0.45em;
+}
+.vl-bar nav {
+  gap: 3vw;
+}
+.vl-bar svg,
+.vl-submit svg,
+.vl-field svg {
+  width: 1.2em;
+  height: 1.2em;
+  flex: none;
+}
+.vl-brand {
+  font-size: clamp(24px, 2.6vw, 42px);
+  letter-spacing: -0.045em;
+  font-weight: 820;
+  line-height: 1;
+}
+.vl-bar .vl-brand {
+  gap: 0.25em;
+}
+.vl-brand img {
+  width: 1.5em;
+  mix-blend-mode: multiply;
+}
+.vl-register {
+  padding: 0.5em 1em;
+  border: 1.4px solid;
+  border-radius: 0.52em;
+}
+.vl-bar .vl-menu {
+  display: none;
+}
+.vw-login :is(a, button):hover:not(:disabled) {
+  color: var(--violet);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.vw-login main {
+  display: grid;
+  grid-template-columns: 52% 45%;
+  gap: 3%;
+  padding: clamp(22px, 3vw, 55px) 0;
+}
+.vl-hero {
+  padding-left: 2%;
+  min-width: 0;
+}
+.vl-hero h1 {
+  font-size: min(5.85vw, 93px);
+  letter-spacing: -0.058em;
+  line-height: 1.08;
+  font-weight: 820;
+}
+.vl-hero h1 span {
+  color: #6609a1;
+}
+.vl-hero p {
+  font-size: min(1.82vw, 28px);
+  color: var(--muted);
+  letter-spacing: -0.022em;
+  margin: 0.58em 0 0 0.25em;
+  max-width: 25em;
+  line-height: 1.32;
+}
+.vl-hero img {
+  width: 109%;
+  max-width: none;
+  margin: 0 0 -4% -8%;
+  mask-image:
+    linear-gradient(transparent, #000 6%, #000 88%, transparent),
+    linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  mask-composite: intersect;
+}
+.vl-card {
+  background: #fff;
+  border: 1px solid #c8a4d8;
+  border-radius: clamp(22px, 2.3vw, 38px);
+  box-shadow:
+    0 15px 32px #58117c16,
+    0 3px 6px #51107c0a;
+  padding: clamp(26px, 3.2vw, 52px);
+  min-width: 0;
+}
+.vl-card h2 {
+  font-size: clamp(31px, 3.15vw, 50px);
+  line-height: 1.1;
+  letter-spacing: -0.04em;
+  font-weight: 830;
+}
+.vl-card > p {
+  font-size: 1.18em;
+  color: var(--muted);
+  margin: 0.2em 0 1em;
+}
+.vl-card form > label {
+  font-weight: 720;
+}
+.vl-field {
+  border: 1px solid #9c83a9;
+  height: clamp(44px, 3.5vw, 56px);
+  margin: 0.45em 0 1em;
+  border-radius: 0.55em;
+  padding: 0 1em;
+  gap: 0.75em;
+}
+.vl-field:focus-within {
+  border-color: var(--violet);
+  box-shadow: 0 0 0 3px #6a0aa110;
+}
+.vl-field input {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  height: 90%;
+  background: transparent;
+  outline: none;
+  box-shadow: none;
+}
+.vl-field input::placeholder {
+  color: #65576b;
+}
+.vl-field button {
+  padding: 8px;
+  margin-right: -8px;
+}
+.vl-options {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  font-size: 0.97em;
+  margin: 1em 0 1.25em;
+}
+.vl-options input {
+  width: 1.15em;
+  height: 1.15em;
+  accent-color: var(--violet);
+}
+.vl-options :is(a, button),
+.vl-new a,
+.vl-item {
+  color: var(--violet);
+  font-weight: 660;
+}
+.vl-submit,
+.vl-card .btn-secondary {
+  justify-content: center;
+  width: 100%;
+  font-size: 1.13em;
+  font-weight: 710;
+  height: clamp(46px, 3.9vw, 62px);
+  border-radius: 0.55em;
+}
+.vl-submit {
+  background: var(--violet);
+  color: white;
+}
+.vw-login .vl-submit:hover:not(:disabled) {
+  color: white;
+  background: #500970;
+  text-decoration: none;
+}
+.vl-card .btn-secondary {
+  border: 1.3px solid var(--violet);
+  color: var(--dark);
+  opacity: 1;
+}
+.vl-card .btn-secondary:disabled {
+  cursor: not-allowed;
+}
+.vl-card .mt-4 > .flex:first-child {
+  font-size: 0.95em;
+  color: var(--muted);
+}
+.vl-card .border-t {
+  border-color: #c4afce;
+}
+.vl-google {
+  display: flex;
+  justify-content: center;
+  overflow: hidden;
+}
+.vl-google:empty {
+  display: none;
+}
+.vl-new {
+  text-align: center;
+  color: var(--muted);
+  margin-top: 1.1em;
+}
+.vw-login footer {
+  border: 0;
+  border-top: 1px solid #ddcbe2;
+  font-size: 0.88em;
+}
+.vw-login footer .vl-bar {
+  gap: 2em;
+  font-weight: 430;
+  padding: 12px 0;
+}
+.vw-login footer span {
+  margin-right: auto;
+}
+.vw-login dialog {
+  margin: auto;
+  border-radius: 22px;
+  width: min(440px, 92vw);
+  color: var(--dark);
+  box-shadow: 0 18px 58px #23063033;
+}
+.vw-login dialog::backdrop {
+  background: #23063066;
+}
+.vw-login article {
+  padding: 28px;
+  font-size: 15px;
+}
+.vw-login article h2 {
+  font-size: 24px;
+  font-weight: 750;
+}
+.vw-login article h3,
+.vl-item {
+  margin-top: 18px;
+  font-weight: 680;
+}
+.vw-login article p {
+  margin-top: 4px;
+  color: var(--muted);
+}
+.vl-close {
+  position: absolute;
+  right: 22px;
+  top: 30px;
+}
+@media (max-width: 920px) {
+  .vl-bar nav {
+    display: none;
+  }
+  .vl-bar .vl-menu {
+    display: flex;
+    margin-left: 12px;
+  }
+  .vl-bar .vl-register {
+    margin-left: auto;
+  }
+  .vw-login main {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    width: min(92%, 500px);
+  }
+  .vl-hero {
+    padding: 0;
+    text-align: center;
+  }
+  .vl-hero h1 {
+    font-size: clamp(25px, 6vw, 38px);
+  }
+  .vl-hero p {
+    font-size: 15px;
+    margin: 0.6em auto 0;
+  }
+  .vl-hero img {
+    display: none;
+  }
+  .vl-card {
+    width: 100%;
+  }
+  .vl-field input {
+    font-size: 16px;
+  }
+}
+@media (max-width: 600px) {
+  .vl-brand {
+    font-size: 21px;
+  }
+  .vl-register {
+    font-size: 12px;
+    padding: 7px;
+  }
+  .vw-login footer .vl-bar {
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: center;
+  }
+  .vw-login footer span {
+    width: 100%;
+    text-align: center;
+    order: 2;
+  }
+  .vl-card {
+    padding: 23px 18px;
+  }
+  .vl-card h2 {
+    font-size: 28px;
+  }
+  .vl-card > p {
+    font-size: 15px;
+  }
+  .vl-options {
+    font-size: 13px;
+  }
+  .vl-hero p {
+    display: none;
+  }
+  .vl-hero h1 br {
+    display: none;
+  }
+  .vl-hero h1 span:before {
+    content: " ";
+  }
+  .vl-hero h1 {
+    font-size: 5.5vw;
+  }
+}
+@media (max-width: 355px) {
+  .vl-options {
+    font-size: 12px;
+  }
+  .vl-bar .vl-register svg {
+    display: none;
+  }
+}
+.vl-brand img {
+  filter: contrast(1.16) brightness(1.1);
+}
+@media (min-width: 921px) and (min-aspect-ratio: 5/3) {
+  .vw-login main {
+    width: min(94%, 162vh);
+    padding-block: 9px;
+  }
+  .vl-card {
+    padding: clamp(23px, 3.25vh, 44px);
+    font-size: clamp(14px, 2vh, 18px);
+  }
+  .vl-card h2 {
+    font-size: clamp(32px, 4.8vh, 46px);
+  }
+  .vl-field {
+    margin-bottom: 0.78em;
+    height: clamp(42px, 5.45vh, 54px);
+  }
+  .vl-submit,
+  .vl-card .btn-secondary {
+    height: clamp(44px, 5.9vh, 56px);
+  }
+  .vl-hero h1 {
+    font-size: min(5.85vw, 9.7vh);
+  }
+  .vl-hero p {
+    font-size: min(1.82vw, 2.8vh);
+  }
+  .vl-bar {
+    padding-block: 9px;
+  }
+  .vl-brand {
+    font-size: min(2.6vw, 4vh);
+  }
+}
