@@ -561,3 +561,51 @@
   .vw-route .vw-bar:has(>h1) {justify-content:flex-end}
   .vw-route .vw-bar:has(>h1:only-child) {display:none}
 }
+
+/* Light navigation below the existing purple brand strip. */
+@media screen {
+  .vw-dock {
+    --nav-ink: #281447;
+    --nav-purple: #360c62;
+    --nav-selected: #eee5fc;
+    --nav-hover: #f7f3ff;
+    --nav-rule: #e6dfef;
+    background: linear-gradient(#2e0d42 56px, white 56px);
+  }
+  #workspace-navigation, .vw-dock .vw-rail {
+    background: white;
+    color: var(--nav-ink);
+    box-shadow: inset -1px 0 var(--nav-rule);
+  }
+  #workspace-navigation > div:first-child {
+    background: #2e0d42;
+    color: white;
+  }
+  #workspace-navigation nav {scrollbar-color:#d1c5e1 transparent}
+  #workspace-navigation nav a {color:var(--nav-ink)}
+  #workspace-navigation nav a svg {color:inherit}
+  #workspace-navigation .nav-heading,
+  #workspace-navigation .nav-toggle svg:first-child,
+  .vw-dock .vw-nav-settings {
+    color:var(--nav-purple);
+  }
+  .vw-dock .vw-nav-settings, .vw-dock .vw-rail nav {border-color:var(--nav-rule)}
+  #workspace-navigation nav :is(a,button):is(:hover,:focus-visible),
+  .vw-dock .vw-nav-settings:is(:hover,:focus-visible),
+  .vw-dock .vw-rail :is(.rail-home,button):is(:hover,:focus-visible,[aria-expanded=true]) {
+    background:var(--nav-hover);
+    color:var(--nav-purple);
+  }
+  #workspace-navigation nav a:has(> span.absolute),
+  .vw-dock .vw-rail :is(.rail-home[aria-current=page],button[data-active=true]),
+  .vw-dock .vw-nav-settings[aria-current=page] {
+    background:var(--nav-selected);
+    color:var(--nav-purple);
+    font-weight:650;
+    box-shadow:none;
+  }
+  #workspace-navigation nav a > span.absolute,
+  .vw-dock .vw-rail :is(.rail-home[aria-current=page],button[data-active=true])::before {display:none}
+  .vw-dock nav :is(a,button):focus-visible,
+  .vw-dock .vw-nav-settings:focus-visible {outline:2px solid #7841a1;outline-offset:-3px}
+}
