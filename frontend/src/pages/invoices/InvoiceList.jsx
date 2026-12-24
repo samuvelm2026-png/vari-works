@@ -1,3 +1,4 @@
+import Business from "../../business/Business";
 import Skeleton from "../../components/ui/Skeleton";
 import { csv } from "../../business/shared";
 import { Copy, CircleSlash } from "lucide-react";
@@ -37,6 +38,15 @@ export default function InvoiceList() {
   );
   const [params] = useSearchParams();
   const initialDirection = params.get("direction");
+  useEffect(
+    () =>
+      setDirection(
+        ["sales", "purchase"].includes(initialDirection)
+          ? initialDirection
+          : "",
+      ),
+    [initialDirection],
+  );
   const [direction, setDirection] = useState(
     ["sales", "purchase"].includes(initialDirection) ? initialDirection : "",
   );
@@ -96,162 +106,184 @@ export default function InvoiceList() {
         }
       />
 
-      <div className="invoice-filters">
-        <SearchField
-          label="Search invoices"
-          placeholder="Invoice, party or GSTIN"
-          value={search}
-          onChange={setSearch}
-        />
-        <select
-          aria-label="Invoice direction"
-          className="input max-w-[160px]"
-          value={direction}
-          onChange={(e) => setDirection(e.target.value)}
-        >
-          <option value="">All directions</option>
-          <option value="sales">Sales</option>
-          <option value="purchase">Purchase</option>
-        </select>
-        <select
-          aria-label="Payment status"
-          className="input max-w-[165px]"
-          value={payment}
-          onChange={(e) => pay(e.target.value)}
-        >
-          <option value="">All payments</option>
-          {["unpaid", "partial", "paid", "settled"].map((x) => (
-            <option key={x}>{x}</option>
-          ))}
-        </select>
-        <input
-          className="input max-w-[205px]"
-          aria-label="Invoice month"
-          type="month"
-          value={month}
-          onChange={(e) => period(e.target.value)}
-        />
-        <button
-          className="btn-secondary"
-          onClick={() =>
-            csv("invoices", [
-              [
-                "Invoice",
-                "Date",
-                "Name",
-                "Direction",
-                "Total",
-                "Status",
-                "Payment",
-              ],
-              ...filtered.map((x) => [
-                x.invoice_number,
-                x.invoice_date,
-                x.party_name,
-                x.direction,
-                x.grand_total,
-                x.status,
-                x.payment_status,
-              ]),
-            ])
-          }
-        >
-          Export CSV
-        </button>
-        <Link className="btn-secondary" to="/drafts">
-          Drafts
-        </Link>
-      </div>
+      {params.get("tab") === "drafts" ? (
+        <>
+          <Link className="btn-secondary" to="/invoices">
+            ← All invoices
+          </Link>
+          <Business k="drafts" />
+        </>
+      ) : (
+        <>
+          <div className="invoice-filters">
+            <SearchField
+              label="Search invoices"
+              placeholder="Invoice, party or GSTIN"
+              value={search}
+              onChange={setSearch}
+            />
+            <select
+              aria-label="Invoice direction"
+              className="input max-w-[160px]"
+              value={direction}
+              onChange={(e) => setDirection(e.target.value)}
+            >
+              <option value="">All directions</option>
+              <option value="sales">Sales</option>
+              <option value="purchase">Purchase</option>
+            </select>
+            <select
+              aria-label="Payment status"
+              className="input max-w-[165px]"
+              value={payment}
+              onChange={(e) => pay(e.target.value)}
+            >
+              <option value="">All payments</option>
+              {["unpaid", "partial", "paid", "settled"].map((x) => (
+                <option key={x}>{x}</option>
+              ))}
+            </select>
+            <input
+              className="input max-w-[205px]"
+              aria-label="Invoice month"
+              type="month"
+              value={month}
+              onChange={(e) => period(e.target.value)}
+            />
+            <button
+              className="btn-secondary"
+              onClick={() =>
+                csv("invoices", [
+                  [
+                    "Invoice",
+                    "Date",
+                    "Name",
+                    "Direction",
+                    "Total",
+                    "Status",
+                    "Payment",
+                  ],
+                  ...filtered.map((x) => [
+                    x.invoice_number,
+                    x.invoice_date,
+                    x.party_name,
+                    x.direction,
+                    x.grand_total,
+                    x.status,
+                    x.payment_status,
+                  ]),
+                ])
+              }
+            >
+              Export CSV
+            </button>
+            <Link className="btn-secondary" to="/invoices?tab=drafts">
+              Drafts
+            </Link>
+          </div>
 
-      <Card className="invoice-directory">
-        <ErrorBanner message={error} />
-        {loading ? (
-          <Skeleton variant="list" />
-        ) : (
-          <Table
-            columns={[
-              "Invoice number",
-              "Date",
-              "Party",
-              "Direction",
-              "Amount",
-              "Status",
-              "Payment",
-              "Actions",
-            ]}
-            rows={filtered}
-            emptyText={
-              month || payment || search || direction
-                ? "No matching invoices"
-                : "No invoices yet"
-            }
-            renderRow={(inv) => (
-              <tr key={inv.id} className="text-slate-700">
-                <td
-                  data-title="Invoice number"
-                  className="px-5 py-3 tabular-nums"
-                >
-                  <Link
-                    to={`/invoices/${inv.id}`}
-                    className="text-ink font-semibold hover:underline"
-                  >
-                    {inv.invoice_number}
-                  </Link>
-                </td>
-                <td data-title="Date" className="px-5 py-3">
-                  {inv.invoice_date}
-                </td>
-                <td data-title="Party" className="px-5 py-3">
-                  {inv.party_name}
-                </td>
-                <td data-title="Direction" className="px-5 py-3 capitalize">
-                  {inv.direction}
-                </td>
-                <td data-title="Amount" className="px-5 py-3 font-semibold">
-                  ₹
-                  {Number(inv.grand_total).toLocaleString("en-IN", {
-                    minimumFractionDigits: 2,
-                    maximumFractionDigits: 2,
-                  })}
-                </td>
-                <td data-title="Status" className="px-5 py-3">
-                  <Badge tone={STATUS_TONE[inv.status] || "slate"}>
-                    {inv.status}
-                  </Badge>
-                </td>
-                <td data-title="Payment" className="px-5 py-3 capitalize">
-                  {inv.payment_status}
-                </td>
-                <td
-                  data-title="Actions"
-                  className="px-5 py-3 text-right whitespace-nowrap"
-                >
-                  <button
-                    className="invoice-action duplicate mr-2"
-                    aria-label={`Duplicate ${inv.invoice_number}`}
-                    title="Duplicate"
-                    onClick={() => handleDuplicate(inv.id)}
-                  >
-                    <Copy size={15} aria-hidden="true" />
-                    <span>Duplicate</span>
-                  </button>
-                  {inv.status !== "cancelled" && (
-                    <button
-                      className="invoice-action cancel"
-                      aria-label={`Cancel ${inv.invoice_number}`}
-                      title="Cancel"
-                      onClick={() => handleCancel(inv.id)}
+          <Card className="invoice-directory">
+            <ErrorBanner message={error} />
+            {loading ? (
+              <Skeleton variant="list" />
+            ) : (
+              <Table
+                columns={[
+                  "Invoice number",
+                  "Date",
+                  "Party",
+                  "Direction",
+                  "Amount",
+                  "Status",
+                  "Payment",
+                  "Actions",
+                ]}
+                rows={filtered}
+                emptyText={
+                  month || payment || search || direction
+                    ? "No matching invoices"
+                    : "No invoices yet"
+                }
+                renderRow={(inv) => (
+                  <tr key={inv.id} className="text-slate-700">
+                    <td
+                      data-title="Invoice number"
+                      className="px-5 py-3 tabular-nums"
                     >
-                      <CircleSlash size={15} aria-hidden="true" />
-                      <span>Cancel</span>
-                    </button>
-                  )}
-                </td>
-              </tr>
+                      <Link
+                        to={`/invoices/${inv.id}`}
+                        className="text-ink font-semibold hover:underline"
+                      >
+                        {inv.invoice_number}
+                      </Link>
+                    </td>
+                    <td data-title="Date" className="px-5 py-3">
+                      {inv.invoice_date}
+                    </td>
+                    <td data-title="Party" className="px-5 py-3">
+                      {inv.party_name}
+                    </td>
+                    <td data-title="Direction" className="px-5 py-3 capitalize">
+                      {inv.direction}
+                    </td>
+                    <td data-title="Amount" className="px-5 py-3 font-semibold">
+                      ₹
+                      {Number(inv.grand_total).toLocaleString("en-IN", {
+                        minimumFractionDigits: 2,
+                        maximumFractionDigits: 2,
+                      })}
+                    </td>
+                    <td data-title="Status" className="px-5 py-3">
+                      <Badge tone={STATUS_TONE[inv.status] || "slate"}>
+                        {inv.status}
+                      </Badge>
+                    </td>
+                    <td data-title="Payment" className="px-5 py-3 capitalize">
+                      {!["cancelled", "draft"].includes(inv.status) &&
+                      ["unpaid", "partial"].includes(inv.payment_status) ? (
+                        <Link
+                          className="underline underline-offset-4 text-purple-900"
+                          title="View balance and payment options"
+                          to={"/invoices/" + inv.id + "?record=1"}
+                        >
+                          {inv.payment_status} ↗
+                        </Link>
+                      ) : (
+                        inv.payment_status
+                      )}
+                    </td>
+                    <td
+                      data-title="Actions"
+                      className="px-5 py-3 text-right whitespace-nowrap"
+                    >
+                      <button
+                        className="invoice-action duplicate mr-2"
+                        aria-label={`Duplicate ${inv.invoice_number}`}
+                        title="Duplicate"
+                        onClick={() => handleDuplicate(inv.id)}
+                      >
+                        <Copy size={15} aria-hidden="true" />
+                        <span>Duplicate</span>
+                      </button>
+                      {inv.status !== "cancelled" && (
+                        <button
+                          className="invoice-action cancel"
+                          aria-label={`Cancel ${inv.invoice_number}`}
+                          title="Cancel"
+                          onClick={() => handleCancel(inv.id)}
+                        >
+                          <CircleSlash size={15} aria-hidden="true" />
+                          <span>Cancel</span>
+                        </button>
+                      )}
+                    </td>
+                  </tr>
+                )}
+              />
             )}
-          />
-        )}
-      </Card>
+          </Card>
+        </>
+      )}
     </RequireActiveCompany>
   );
 }

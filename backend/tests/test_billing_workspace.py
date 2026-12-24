@@ -91,6 +91,14 @@ def test_business():
         )["id"]
         call("/business/run/" + schedule, {})
         assert len(call("/business")["invoices"]) == 2
+        assert c.get("/api/v1/business/portal").status_code == 403
+        assert c.patch("/api/v1/auth/profile",json={"full_name":" ","phone_number":"1"}).status_code==422
+        assert c.patch("/api/v1/auth/profile",json={"full_name":"Test User","phone_number":"1234567890"}).is_success
+        assert call("/auth/me")["phone_number"]=="1234567890"
+        design=dict(name="Invoice",layout="Compact",paper="80mm",upi="sample@bank")
+        call("/business/records/branding",dict(design,paper="Unknown"),error=True)
+        call("/business/records/branding",dict(design,upi="bad&am=45"),error=True)
+        design_id=call("/business/records/branding",design)["id"]
         import psycopg2
 
         with psycopg2.connect(
@@ -102,6 +110,7 @@ def test_business():
                     (auth["email"],),
                 )
         account = call("/business/portal")[0]
+        assert account["brand"]["paper"]=="80mm" and account["brand"]["upi"]=="sample@bank"
         assert len(account["invoices"]) == 2 and len(account["ledger"]) == 4
         call(f"/business/portal/{customer}/{inv}/Viewed", {})
         call(
@@ -158,7 +167,7 @@ def test_business():
         )["id"]
         assert call("/business/receipts/" + expense)["image"].endswith("AAAA")
         assert c.delete("/api/v1/business/records/" + project).status_code == 409
-        call("/business/records/branding", dict(name="Tax invoice", layout="Compact"))
+        call("/business/records/branding?id="+design_id, dict(name="Tax invoice", layout="Compact"))
         vendor = call("/business/records/vendors", dict(name="Buyer", state="33"))["id"]
         for kind, states in [
             ("orders", ["Ordered", "Received"]),

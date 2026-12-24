@@ -1,3 +1,4 @@
+import { SettingsPage } from "./components/WorkspaceUpdate";
 import Insights from "./business/Insights";
 import Books from "./pages/Books";
 import Business from "./business/Business";
@@ -62,7 +63,7 @@ export default function App() {
           }
         >
           {Object.keys(names)
-            .filter((k) => k !== "invoices")
+            .filter((k) => k !== "invoices" && k !== "drafts")
             .map((k) => (
               <Route key={k} path={k} element={<Business k={k} />} />
             ))}
@@ -79,6 +80,11 @@ export default function App() {
           <Route path="insights" element={<Insights />} />
           <Route index element={<Dashboard />} />
           <Route path="companies" element={<CompanyList />} />
+          <Route path="settings" element={<SettingsPage />} />
+          <Route
+            path="drafts"
+            element={<Navigate replace to="/invoices?tab=drafts" />}
+          />
           <Route path="invoices" element={<InvoiceList />} />
           <Route path="invoices/new" element={<InvoiceCreate />} />
           <Route path="invoices/:id" element={<InvoiceDetail />} />

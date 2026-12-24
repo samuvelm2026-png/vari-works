@@ -96,7 +96,7 @@ const answers = [
     "Check your browser’s downloads list. The filename includes the invoice number.",
   ],
 ];
-export default function AccountMenu({ workspace, onLogout, settings }) {
+export default function AccountMenu({ workspace, onLogout }) {
   const { user } = useAuth();
   const navigate = useNavigate();
   const dialog = useRef(null);
@@ -122,7 +122,6 @@ export default function AccountMenu({ workspace, onLogout, settings }) {
           <Bell size={21} />
         </button>
       )}
-      {settings}
       <button
         className="account-initial shrink-0"
         aria-label="Account menu"

@@ -479,3 +479,85 @@
 @media screen and (min-width:768px) and (max-width:1023px) {
   #workspace-navigation[data-closed="false"] + div .vw-jump {display:none}
 }
+
+/* One width animation moves the controls and the workspace together. */
+.vw-dock { display: contents; }
+@media screen and (min-width:768px) {
+  .vw-dock {
+    --rail-size: 60px;
+    display:block;
+    position:relative;
+    flex:none;
+    width:var(--vw-nav);
+    overflow:hidden;
+    background:#2e0d42;
+    transition:width 260ms cubic-bezier(.22,.72,.18,1);
+  }
+  .vw-dock[data-mini=true] {width:var(--rail-size)}
+  .vw-dock #workspace-navigation {
+    position:absolute;
+    inset:0 auto 0 0;
+    margin:0;
+    transform:none;
+    transition:transform 260ms cubic-bezier(.22,.72,.18,1),opacity 140ms;
+  }
+  .vw-dock #workspace-navigation[data-closed=true] {
+    margin:0;
+    opacity:0;
+    transform:translateX(calc(var(--rail-size) - var(--vw-nav)));
+    pointer-events:none;
+  }
+  .vw-dock-toggle {
+    position:absolute;
+    right:10px;
+    top:8px;
+    width:40px;
+    height:40px;
+    display:grid;
+    place-items:center;
+    border-radius:9px;
+    color:white;
+    background:#2e0d42;
+    z-index:41;
+  }
+  .vw-dock-toggle:is(:hover,:focus-visible){background:#563461}
+  .vw-dock-toggle:focus-visible{outline:2px solid #f5b8ff}
+  .vw-dock .vw-rail {
+    position:absolute;
+    inset:56px 0 0 auto;
+    width:var(--rail-size);
+    animation:vw-rail-in 180ms ease-out both;
+  }
+  @keyframes vw-rail-in {
+    from{opacity:0;transform:translateX(-10px)}
+    to{opacity:1;transform:none}
+  }
+}
+@media print{.vw-dock{display:none}}
+@media(prefers-reduced-motion:reduce){
+  .vw-dock,.vw-dock #workspace-navigation,.vw-dock .vw-rail{transition:none;animation:none}
+}
+
+/* Keep settings outside the scrollable menu in both sidebar widths. */
+.vw-nav-settings {
+  flex:none; display:flex; gap:10px; align-items:center;
+  color:white; font-size:14px; font-weight:600;
+  padding:15px 18px; border-top:1px solid #ffffff26; margin-top:auto;
+}
+.vw-rail .vw-nav-settings {width:100%; justify-content:center; padding-inline:0}
+.vw-nav-settings:is(:hover,:focus-visible,[aria-current=page]) {background:#563461}
+.workspace-topbar .vw-page-name {
+  color:white; font-size:15px; font-weight:650; line-height:1.2;
+  min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+}
+@media(max-width:700px) {
+  .workspace-topbar .vw-page-name {font-size:13px; white-space:normal; overflow-wrap:anywhere}
+  .workspace-topbar .jumpBox {width:clamp(70px,29vw,180px)}
+  .workspace-topbar>.ml-auto {flex-shrink:0}
+}
+@media screen {
+  /* Keep headings for printed reports, and invoice identifiers on detail screens. */
+  main[data-invoice-detail=false] .vw-route h1 {display:none}
+  .vw-route .vw-bar:has(>h1) {justify-content:flex-end}
+  .vw-route .vw-bar:has(>h1:only-child) {display:none}
+}

@@ -85,3 +85,21 @@ async def refresh(payload: RefreshRequest, db: AsyncSession = Depends(get_db)):
 @router.get("/me", response_model=UserResponse)
 async def me(current_user: User = Depends(get_current_user)):
     return current_user
+
+from pydantic import BaseModel, Field
+
+class ProfileEdit(BaseModel):
+    full_name: str = Field(min_length=1, max_length=100)
+    phone_number: str = Field(default="", max_length=20, pattern=r"^[0-9 +()-]*$")
+
+@router.patch("/profile", response_model=UserResponse)
+async def edit_profile(payload: ProfileEdit, user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)):
+    if user.is_admin or user.is_support:
+        raise HTTPException(403, "Use staff account management")
+    if not payload.full_name.strip():
+        raise HTTPException(422, "Name is required")
+    user.full_name = payload.full_name.strip()
+    user.phone_number = payload.phone_number.strip() or None
+    await db.commit()
+    await db.refresh(user)
+    return user

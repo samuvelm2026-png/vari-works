@@ -3,7 +3,7 @@ import { useState, useEffect } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useBook, Grid, Alert, money, today } from "./shared";
 import Exports from "./Exports";
-import { active, period, previous, within, sumBy, checks } from "./Analysis";
+import { active, within, sumBy, checks } from "./Analysis";
 const tabs = [
   "Invoices",
   "Customers",
@@ -12,127 +12,6 @@ const tabs = [
   "Payments",
   "GST checks",
 ];
-export function Trends({ b }) {
-  const [mode, change] = useState("Month"),
-    [dates, set] = useState(period("Month"));
-  const [a, z] = dates,
-    valid = a && z && a <= z;
-  const prior = valid
-    ? mode === "Custom"
-      ? previous(a, z)
-      : period(mode, -1)
-    : null;
-  const invoices = b.invoices.filter(active);
-  const values = ["sales", "purchase"].map((side) => [
-    side,
-    ...[dates, prior].map((range) =>
-      range
-        ? sumBy(
-            invoices.filter(
-              (i) => i.direction === side && within(i.invoice_date, ...range),
-            ),
-            (i) => i.grand_total,
-          )
-        : 0,
-    ),
-  ]);
-  const max = Math.max(1, ...values.flatMap((v) => v.slice(1)));
-  return (
-    <section className="vw-panel">
-      <div className="vw-bar">
-        <h2>Invoice comparison</h2>
-        <Link className="btn-secondary" to="/insights">
-          Explore reports →
-        </Link>
-      </div>
-      <div className="vw-links">
-        {["Month", "Quarter", "Year"].map((x) => (
-          <button
-            key={x}
-            aria-pressed={mode === x}
-            style={{ textDecoration: mode === x ? "underline" : "none" }}
-            onClick={() => {
-              change(x);
-              set(period(x));
-            }}
-          >
-            {x}
-          </button>
-        ))}
-        {dates.map((v, j) => (
-          <label key={j}>
-            {j ? "Through" : "From"}{" "}
-            <input
-              aria-label={j ? "Comparison end" : "Comparison start"}
-              className="input"
-              type="date"
-              value={v}
-              onChange={(e) => {
-                change("Custom");
-                set(dates.map((x, i) => (i === j ? e.target.value : x)));
-              }}
-            />
-          </label>
-        ))}
-      </div>
-      {valid ? (
-        <>
-          <p>
-            Gross invoices including tax · Select a bar to view the
-            transactions. Year uses January–December.
-          </p>
-          <div className="vw-form">
-            {values.map(([side, n, m]) => (
-              <div key={side}>
-                <strong>
-                  {side === "sales" ? "Sales" : "Purchases"} · {money(n - m)}{" "}
-                  change
-                </strong>
-                {[dates, prior].map(([from, to], i) => (
-                  <Link
-                    key={from}
-                    className="block mt-3"
-                    to={
-                      "/insights?side=" + side + "&start=" + from + "&end=" + to
-                    }
-                  >
-                    <div className="flex justify-between flex-wrap text-sm">
-                      <span>
-                        {from} – {to}
-                      </span>
-                      <b>{money(i ? m : n)}</b>
-                    </div>
-                    <div className="mt-2 h-3 rounded bg-purple-50">
-                      <div
-                        style={{
-                          width: (100 * (i ? m : n)) / max + "%",
-                          background: i ? "#b498d3" : "#572575",
-                        }}
-                        className="h-3 rounded"
-                      />
-                    </div>
-                  </Link>
-                ))}
-              </div>
-            ))}
-          </div>
-          <Exports
-            title="Comparison"
-            columns={[
-              "Direction",
-              a + " to " + z,
-              prior.join(" to "),
-              "Change",
-            ]}
-            rows={values.map(([k, x, y]) => [k, x, y, +(x - y).toFixed(2)])}
-          />
-        </>
-      ) : (
-        <Alert text="Choose a valid date range." />
-      )}
-    </section>
-  );
-}
 export default function Insights() {
   const b = useBook(),
     [params] = useSearchParams();

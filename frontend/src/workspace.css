@@ -1,0 +1,499 @@
+.jumpBox {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  background: #ffffff12;
+  border: 1px solid #ffffff38;
+  border-radius: 10px;
+  color: white;
+  width: min(38vw, 530px);
+  padding: 8px 12px;
+  font-size: 14px;
+}
+.jumpBox input {
+  min-width: 0;
+  width: 100%;
+  background: none;
+  outline: none;
+  color: white;
+}
+.jumpBox input::placeholder {
+  color: #eee4f5;
+}
+.jumpBox:focus-within {
+  border-color: #eac4ff;
+}
+.jumpBox kbd {
+  white-space: nowrap;
+  font-size: 11px;
+  color: #eeddf6;
+}
+.jumpBox #pages {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  background: white;
+  color: #351449;
+  box-shadow: 0 12px 40px #2811392b;
+  border-radius: 12px;
+  padding: 6px;
+  max-height: 55vh;
+  overflow: auto;
+  width: 100%;
+  z-index: 100;
+}
+.jumpBox #pages button,
+.settingRow,
+.plotHead,
+.snapshot .vw-metrics a {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+}
+.jumpBox #pages button {
+  width: 100%;
+  padding: 10px;
+  border-radius: 8px;
+  text-align: left;
+}
+.jumpBox small {
+  color: #786885;
+}
+.jumpBox button:is(:hover, [aria-selected="true"]) {
+  background: #f4ebfb;
+}
+.settingsPage {
+  display: grid;
+  grid-template-columns: 205px minmax(0, 1fr);
+  gap: 24px;
+  margin-top: 16px;
+  font-size: 14px;
+}
+.settingsPage aside {
+  background: white;
+  padding: 10px;
+  border-radius: 14px;
+  align-self: start;
+}
+.settingsPage aside > * {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  padding: 11px;
+  width: 100%;
+  border-radius: 8px;
+}
+.settingsPage aside :is([aria-pressed="true"], button:hover) {
+  background: var(--canvas);
+  color: var(--plum);
+}
+.settingRow {
+  display: grid;
+  grid-template-columns: 35% 1fr;
+  padding: 14px 0;
+  border-bottom: 1px solid #eeeaf2;
+  margin-bottom: 6px;
+}
+.settingRow a,
+.plotHead a,
+.downloadMenu {
+  color: var(--plum);
+  font-weight: 600;
+}
+.dash-home {
+  gap: 12px;
+  padding-top: 6px;
+}
+.dash-home .dash-box {
+  padding: 14px 16px;
+}
+.dash-home .dash-kpis a {
+  padding: 10px;
+}
+.dash-home .dash-kpis a > div {
+  margin-bottom: 5px;
+}
+.dash-home .dash-kpis svg:first-child {
+  padding: 4px;
+  width: 16px;
+  height: 16px;
+}
+.dash-home .dash-kpis span {
+  font-size: 12px;
+  margin-bottom: 1px;
+}
+.dash-home .dash-kpis strong {
+  font-size: clamp(15px, 1.45cqw, 21px);
+}
+.dashMiddle,
+.dash-home .dash-lower:not(.dash-wide) {
+  display: grid;
+  grid-template-columns: minmax(0, 2.15fr) minmax(270px, 1fr);
+  gap: 12px;
+}
+.dash-home h2,
+.dash-home .dash-head h2 {
+  font-size: 16px;
+  font-weight: 700;
+}
+.snapshot .vw-metrics {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0;
+  margin: 6px 0 0;
+}
+.snapshot .vw-metrics a {
+  padding: clamp(9px, 1.6vh, 18px) 0;
+  border: 0;
+  border-bottom: 1px solid #eeeaf2;
+  border-radius: 0;
+  box-shadow: none;
+}
+.snapshot .vw-metrics strong {
+  font-size: 16px;
+  margin: 0;
+}
+.rangeTabs {
+  display: flex;
+  gap: 3px;
+  flex-wrap: wrap;
+}
+.rangeTabs button,
+.downloadMenu summary {
+  padding: 4px 9px;
+  border-radius: 7px;
+  color: var(--plum);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.rangeTabs button[aria-pressed="true"] {
+  background: var(--plum);
+  color: white;
+}
+.chartSwitch {
+  border-bottom: 1px solid var(--rule);
+  margin-bottom: 6px;
+  gap: 15px;
+}
+.chartSwitch button,
+.chartSwitch button[aria-pressed="true"] {
+  padding: 0 0 7px;
+  border-radius: 0;
+  background: white;
+  font-size: 15px;
+  color: #776f81;
+}
+.chartSwitch button[aria-pressed="true"] {
+  border-bottom: 2px solid var(--plum);
+  color: var(--plum);
+}
+.plotHead {
+  font-size: 12px;
+  color: #685c71;
+  flex-wrap: wrap;
+}
+.bars {
+  height: clamp(100px, 16vh, 220px);
+  display: flex;
+  background: repeating-linear-gradient(
+    to top,
+    #ede8f4 0px,
+    #ede8f4 1px,
+    transparent 1px,
+    transparent 25%
+  );
+  margin: 3px 0 28px;
+}
+.pair {
+  position: relative;
+  width: 50%;
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+}
+.pair a {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  width: 42%;
+  max-width: 105px;
+  font-size: 12px;
+}
+.pair i {
+  background: linear-gradient(#863cb0, #55216f);
+  width: 75%;
+  min-height: 2px;
+  border-radius: 5px 5px 0 0;
+}
+.pair a:hover i {
+  filter: brightness(1.2);
+}
+.pair a:nth-child(2) i,
+.keyDots b {
+  background: #c8a5e2;
+}
+.pair span {
+  position: absolute;
+  bottom: -20px;
+  color: #574561;
+  font-size: 12px;
+}
+.keyDots:before,
+.keyDots b {
+  content: "";
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+  margin-right: 4px;
+}
+.keyDots:before {
+  background: var(--plum);
+}
+.downloadMenu {
+  position: relative;
+}
+.downloadMenu .vw-links {
+  position: absolute;
+  z-index: 4;
+  right: 0;
+  top: 100%;
+  background: white;
+  box-shadow: 0 4px 24px #32184522;
+  flex-wrap: nowrap;
+  padding: 8px;
+  border-radius: 9px;
+}
+.chartBox .dash-box {
+  border: none;
+  padding: 0;
+  box-shadow: none;
+}
+.chartBox .dash-head h2 {
+  display: none;
+}
+.chartBox .dash-plot {
+  height: 130px;
+}
+.dash-home .dash-lower .vw-table {
+  margin-top: 7px;
+  max-height: clamp(132px, 23vh, 350px);
+  overflow: auto;
+}
+.dash-home .dash-lower .vw-table :is(td, th) {
+  font-size: 12px;
+  padding: 6px 9px;
+}
+.dash-home .dash-due {
+  padding: 8px 0;
+  font-size: 13px;
+}
+.dash-status[data-stage="Issued"] {
+  color: #086449;
+  background: #def7ed;
+}
+.dash-status[data-stage="Cancelled"] {
+  background: #f2f1f4;
+  color: #635d68;
+}
+@media (min-width: 1100px) {
+  .vw-metrics:has(> a:nth-child(8)) {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .vw-metrics:has(> a:nth-child(8)) a {
+    padding: 11px 8px;
+  }
+  .vw-metrics:has(> a:nth-child(8)) span {
+    font-size: 12px;
+  }
+  .vw-metrics:has(> a:nth-child(8)) strong {
+    font-size: clamp(13px, 1.12vw, 19px);
+  }
+}
+@media (max-width: 1000px) {
+  .dashMiddle,
+  .dash-home .dash-lower:not(.dash-wide),
+  .settingsPage {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .jumpBox kbd,
+  .workspace-topbar nav,
+  .workspace-topbar > span {
+    display: none;
+  }
+  .jumpBox #pages {
+    position: fixed;
+    left: 4vw;
+    top: 60px;
+    width: 92vw;
+  }
+  .settingsPage aside {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .settingsPage aside > * {
+    width: auto;
+  }
+  .dash-home .dash-lower .vw-table {
+    max-height: none;
+  }
+}
+.invoice-sheet:is([data-paper="58mm"], [data-paper="80mm"]) {
+  width: 80mm;
+  min-height: 0;
+  max-width: 100%;
+  font-size: 11px;
+  padding: 8px;
+}
+.invoice-sheet[data-paper="58mm"] {
+  width: 58mm;
+}
+.invoice-sheet[data-paper$="mm"]
+  :is(.bill-heading, .bill-parties, .bill-brand, .bill-meta) {
+  flex-direction: column;
+  gap: 4px;
+  text-align: left;
+  margin: 4px 0;
+  padding: 4px 0;
+}
+.invoice-sheet[data-paper$="mm"] :is(h2, h3, dt, dd, p, small) {
+  font-size: inherit;
+}
+.invoice-sheet[data-paper$="mm"] .bill-lines :is(table, tbody, tr, td) {
+  display: block;
+  min-width: 0;
+  width: 100%;
+  text-align: left;
+  font-size: 11px;
+  padding: 1px;
+  border: none;
+}
+.invoice-sheet[data-paper$="mm"] .bill-lines tr {
+  border-bottom: 1px dashed #777;
+  break-inside: avoid;
+  padding: 6px 0;
+}
+.invoice-sheet[data-paper$="mm"] .bill-lines thead {
+  display: none;
+}
+.invoice-sheet[data-paper$="mm"] .bill-lines td:nth-child(2):before {
+  content: "Qty  ";
+}
+.invoice-sheet[data-paper$="mm"] .bill-lines td:nth-child(3):before {
+  content: "Rate  ";
+}
+.invoice-sheet[data-paper$="mm"] .bill-lines td:nth-child(4):before {
+  content: "Taxable  ";
+}
+.invoice-sheet[data-paper$="mm"] .bill-lines td:nth-child(5):before {
+  content: "GST  ";
+}
+.invoice-sheet[data-paper$="mm"] .bill-lines td:nth-child(6):before {
+  content: "Total  ";
+}
+@page billSmall {
+  size: A5;
+  margin: 6mm;
+}
+@page billLetter {
+  size: letter;
+  margin: 10mm;
+}
+@page billLegal {
+  size: legal;
+  margin: 10mm;
+}
+@page roll58 {
+  size: 58mm 297mm;
+  margin: 0;
+}
+@page roll80 {
+  size: 80mm 297mm;
+  margin: 0;
+}
+@media print {
+  body:has([data-paper="A5"]) {
+    page: billSmall;
+  }
+  body:has([data-paper="Letter"]) {
+    page: billLetter;
+  }
+  body:has([data-paper="Legal"]) {
+    page: billLegal;
+  }
+  body:has([data-paper="58mm"]) {
+    page: roll58;
+  }
+  body:has([data-paper="80mm"]) {
+    page: roll80;
+  }
+  .invoice-sheet[data-paper="A5"] .bill-lines table {
+    min-width: 0;
+    font-size: 8pt;
+    table-layout: fixed;
+  }
+  .vw-settlement {
+    display: none !important;
+  }
+}
+@media (min-width: 1001px) and (max-height: 710px) {
+  main:has(.dash-home) .vw-route {
+    padding-block: 3px;
+  }
+  .dash-home {
+    gap: 7px;
+    padding-top: 3px;
+  }
+  .dash-home .dash-kpis a {
+    padding: 6px 8px;
+  }
+  .dash-home .dash-kpis a > div {
+    margin-bottom: 1px;
+  }
+  .dash-home .dash-box {
+    padding: 9px 13px;
+  }
+  .dash-home .bars {
+    height: clamp(64px, 13vh, 95px);
+    margin-bottom: 21px;
+  }
+  .snapshot .vw-metrics a {
+    padding: 7px 0;
+  }
+  .dash-home .dash-lower .vw-table {
+    max-height: 21vh;
+  }
+  .chartBox .dash-plot {
+    height: 92px;
+  }
+  .dash-home .dash-empty {
+    padding: 16px 4px;
+  }
+}
+@media (max-width: 640px) {
+  .chartSwitch {
+    gap: 8px;
+  }
+  .chartSwitch button,
+  .chartSwitch button[aria-pressed="true"] {
+    font-size: 12px;
+  }
+  .pair span {
+    font-size: 10px;
+  }
+  .pair a {
+    font-size: 10px;
+  }
+  .jumpBox {
+    font-size: 12px;
+    padding: 8px;
+  }
+  .plotHead {
+    font-size: 11px;
+  }
+}

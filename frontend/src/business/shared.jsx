@@ -32,7 +32,6 @@ export const groups = [
       ["items", "Items & services", Package],
       ["quotes", "Quotes", ClipboardList],
       ["invoices", "Invoices", FileText],
-      ["drafts", "Drafts", NotebookPen],
       ["collections", "Payments & credits", Wallet],
       ["recurring", "Recurring invoices", Repeat],
       ["challans", "Delivery challans", Truck],
@@ -69,6 +68,7 @@ export const groups = [
 export const names = Object.fromEntries(
   groups.flatMap((g) => g.items.map((x) => [x.icon, x.label])),
 );
+names.drafts = "Drafts";
 export const today = () => new Date().toLocaleDateString("sv-SE");
 export const money = (n) =>
   Number(n || 0).toLocaleString("en-IN", {
@@ -134,7 +134,7 @@ export function balances(invoices, ledger) {
   });
 }
 export function useBook() {
-  const { activeCompanyId } = useCompany();
+  const { activeCompanyId, activeCompany } = useCompany();
   const [book, set] = useState(null),
     [error, err] = useState(""),
     [version, refresh] = useState(0),
@@ -173,6 +173,7 @@ export function useBook() {
   const records = data?.records || [],
     list = (k) => records.filter((x) => x.kind === k);
   return {
+    legalName: activeCompany?.legal_name,
     ready: !!data,
     owner: data?.role === "owner",
     write: ["accountant", "owner"].includes(data?.role),
@@ -265,7 +266,9 @@ export function Grid({ labels, rows, empty = "No matching records." }) {
         <thead>
           <tr>
             {labels.map((x) => (
-              <th data-heading={x} key={x}>{x}</th>
+              <th data-heading={x} key={x}>
+                {x}
+              </th>
             ))}
           </tr>
         </thead>

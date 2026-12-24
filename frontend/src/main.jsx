@@ -26,3 +26,4 @@ ReactDOM.createRoot(document.getElementById('root')).render(
   </React.StrictMode>
 )
 import './compact.css'
+import './workspace.css'

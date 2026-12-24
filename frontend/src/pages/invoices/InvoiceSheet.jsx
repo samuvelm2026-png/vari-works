@@ -20,6 +20,7 @@ export default function InvoiceSheet({ invoice, company, brand }) {
           brand?.accent || "Plum"
         ],
       }}
+      data-paper={brand?.paper || "A4"}
       data-layout={brand?.layout}
       aria-label="Invoice preview"
     >

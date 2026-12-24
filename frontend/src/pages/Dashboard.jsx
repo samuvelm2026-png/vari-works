@@ -1,4 +1,4 @@
-import { Trends } from "../business/Insights";
+import { Trends } from "../business/InvoiceTrend";
 import { api } from "../api/client";
 import { Metrics } from "../business/shared";
 import Skeleton from "../components/ui/Skeleton";
@@ -215,6 +215,7 @@ export default function Dashboard() {
   const { activeCompanyId, loading } = useCompany();
   const { prefs, change } = useContext(Preferences);
   const b = useBook();
+  const [chart, choose] = useState(0);
   const [books, bookInfo] = useState(null);
   const [summary, report] = useState(null),
     [deadlines, calendar] = useState(null),
@@ -263,18 +264,45 @@ export default function Dashboard() {
     <div className="dash-home">
       <Overview b={b} summary={summary} />
       <Alert text={error} />
-      <Trends b={b} />
-      <Comparison b={b} months={prefs.months} change={change} />
-      {books?.cid === activeCompanyId && (
-        <Metrics
-          values={[
-            ["Net profit · FY to date", amount(books.net), "/financials"],
-            ["Stock value", amount(books.stock), "/inventory"],
-            ["Batches to reorder", books.low, "/inventory"],
-            ["Unmatched statement rows", books.pending, "/bank-reconciliation"],
-          ]}
-        />
-      )}
+      <div className="dashMiddle">
+        <section className="dash-box chartBox">
+          <div className="rangeTabs chartSwitch">
+            {["Invoice comparison", "Expenses vs purchases"].map((name, i) => (
+              <button
+                key={name}
+                aria-pressed={chart === i}
+                onClick={() => choose(i)}
+              >
+                {name}
+              </button>
+            ))}
+          </div>
+          <div hidden={chart !== 0}>
+            <Trends b={b} />
+          </div>
+          {chart === 1 && (
+            <Comparison b={b} months={prefs.months} change={change} />
+          )}
+        </section>
+        <section className="dash-box snapshot">
+          <h2>Business snapshot</h2>
+          {books?.cid === activeCompanyId && (
+            <Metrics
+              values={[
+                ["Net profit · FY to date", amount(books.net), "/financials"],
+                ["Stock value", amount(books.stock), "/inventory"],
+                ["Batches to reorder", books.low, "/inventory"],
+                [
+                  "Unmatched statement rows",
+                  books.pending,
+                  "/bank-reconciliation",
+                ],
+              ]}
+            />
+          )}
+          {!books && <Link to="/financials">Open financial reports →</Link>}
+        </section>
+      </div>
       <div className={"dash-lower " + (prefs.deadlines ? "" : "dash-wide")}>
         <section className="dash-box">
           <div className="dash-head">
@@ -285,15 +313,15 @@ export default function Dashboard() {
           </div>
           <Grid
             labels={["Invoice", "Party", "Date", "Total", "Status"]}
-            rows={b.invoices
-              .slice(0, prefs.count)
-              .map((i) => [
-                <Link to={"/invoices/" + i.id}>{i.invoice_number}</Link>,
-                i.party_name,
-                i.invoice_date,
-                amount(i.grand_total),
-                <span className="dash-status">{i.stage}</span>,
-              ])}
+            rows={b.invoices.slice(0, prefs.count).map((i) => [
+              <Link to={"/invoices/" + i.id}>{i.invoice_number}</Link>,
+              i.party_name,
+              i.invoice_date,
+              amount(i.grand_total),
+              <span className="dash-status" data-stage={i.stage}>
+                {i.stage}
+              </span>,
+            ])}
             empty="No invoices yet."
           />
         </section>

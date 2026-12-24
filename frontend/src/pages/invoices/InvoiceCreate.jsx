@@ -330,9 +330,16 @@ function InvoiceEditor({ activeCompany }) {
           ],
         },
       });
-      navigate(target === "issue" ? "/invoices/" + result.id : "/" + target, {
-        replace: true,
-      });
+      navigate(
+        target === "issue"
+          ? "/invoices/" + result.id
+          : target === "drafts"
+            ? "/invoices?tab=drafts"
+            : "/" + target,
+        {
+          replace: true,
+        },
+      );
     } catch (err) {
       setError(errorText(err));
       document.querySelector("main")?.scrollTo(0, 0);
@@ -344,10 +351,7 @@ function InvoiceEditor({ activeCompany }) {
   return (
     <>
       <header className="invoice-title">
-        <h1>
-          {prefill.editId ? "Edit" : "New"} {label}{" "}
-          <span className="draft-pill">● Draft</span>
-        </h1>
+        <span className="draft-pill">● Draft</span>
         <div className="flex gap-2 flex-wrap">
           {kind === "issue" && !prefill.source && (
             <button

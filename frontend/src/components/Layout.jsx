@@ -1,11 +1,9 @@
-import {
-  Activity,
-  Settings,
-  usePreferences,
-  Preferences,
-} from "./WorkspaceTools";
+import { Gear, Jump } from "./WorkspaceUpdate";
+import { usePreferences, Preferences } from "./WorkspaceTools";
 import {
   LayoutGrid,
+  PanelLeftClose,
+  PanelLeftOpen,
   ChevronLeft,
   ChevronRight,
   ShoppingBag,
@@ -28,7 +26,6 @@ import { ChevronDown, Truck } from "lucide-react";
 import AccountMenu from "./AccountMenu";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
-  Link,
   NavLink,
   Outlet,
   useLocation,
@@ -115,27 +112,23 @@ const NAV_SECTIONS = [
 
 const NAV_ITEMS = NAV_SECTIONS.flatMap((s) => s.items);
 
-function useBreadcrumbs() {
-  const { pathname } = useLocation();
-  let [first, second] = pathname.split("/").filter(Boolean);
-  const state = useLocation().state;
-  if (
-    first === "invoices" &&
-    second === "new" &&
-    state?.kind &&
-    state.kind !== "issue"
-  )
-    first = state.kind;
-  const section = NAV_ITEMS.find((i) => i.to === `/${first || ""}`);
-  const crumbs = [{ label: "VariWorks", to: "/" }];
-  if (section)
-    crumbs.push({ label: section.label, to: second ? section.to : null });
-  if (second)
-    crumbs.push({
-      label: second === "new" ? (state?.editId ? "Edit" : "New") : "Details",
-      to: null,
-    });
-  return { crumbs, sectionKey: first || "" };
+function usePageTitle(companyId) {
+  const { pathname, state: raw, search } = useLocation();
+  const state = raw?.company && raw.company !== companyId ? null : raw;
+  const [first = "", second] = pathname.split("/").filter(Boolean);
+  const creating = first === "invoices" && second === "new";
+  const kind = creating ? state?.kind : null;
+  const sectionKey = kind && !["issue","drafts"].includes(kind) ? kind : first;
+  let title = NAV_ITEMS.find(i => i.to === "/" + sectionKey)?.label || "Dashboard";
+  if (first === "settings") title = "Settings";
+  if (creating) {
+    const document = {quotes:"quote",orders:"purchase order",challans:"delivery challan",drafts:"draft"}[kind] || "invoice";
+    title = (state?.editId ? "Edit " : "New ") + document;
+  } else if (first === "invoices") {
+    if (second) title = "Invoice details";
+    else if (new URLSearchParams(search).get("tab") === "drafts") title = "Invoice drafts";
+  }
+  return { title, sectionKey };
 }
 
 // The home shortcut sits in the header. The six group buttons share the full menu's routes.
@@ -231,6 +224,7 @@ function IconRail({ active, admin }) {
           );
         })}
       </nav>
+      <Gear compact />
     </div>
   );
 }
@@ -254,12 +248,8 @@ export default function Layout() {
 
   const navigate = useNavigate();
   const { pathname } = useLocation();
-  const { crumbs, sectionKey } = useBreadcrumbs();
-  // Manual toggles last for the current page only. Never inherit a previous login's sidebar.
-  const [collapsed, setCollapsed] = useState(() => pathname !== "/");
-  useLayoutEffect(() => {
-    setCollapsed(pathname !== "/");
-  }, [pathname]);
+  const { title, sectionKey } = usePageTitle(workspace.activeCompany?.id);
+  const [collapsed, setCollapsed] = useState(false);
   const [navOpen, setNavOpen] = useState(false);
 
   const routeGroup = NAV_SECTIONS.find((group) =>
@@ -273,12 +263,11 @@ export default function Layout() {
     navigate("/");
   };
 
-  // Close the mobile drawer on navigation and on Escape.
+  // A route change must not change the drawer or move focus behind it.
   const content = useRef(null);
   useLayoutEffect(() => {
     content.current.scrollTop = 0;
-    content.current.focus({ preventScroll: true });
-    setNavOpen(false);
+    if (!document.activeElement?.closest(".workspace-sidebar")) content.current.focus({ preventScroll: true });
   }, [pathname]);
   useEffect(() => {
     if (!navOpen) return;
@@ -300,6 +289,16 @@ export default function Layout() {
         />
       )}
 
+      <div className="vw-dock" data-mini={collapsed}>
+        {desktop && (
+          <button type="button" className="vw-dock-toggle"
+            aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+            title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+            aria-expanded={!collapsed} aria-controls="workspace-navigation"
+            onClick={() => setCollapsed(value => !value)}>
+            {collapsed ? <PanelLeftOpen size={19}/> : <PanelLeftClose size={19}/>}
+          </button>
+        )}
       <aside
         id="workspace-navigation"
         aria-hidden={desktop ? collapsed : !navOpen}
@@ -322,15 +321,15 @@ export default function Layout() {
               VariWorks
             </span>
           </div>
-          <button
+          {!desktop && <button
             aria-label="Close navigation"
             aria-expanded="true"
             aria-controls="workspace-navigation"
             className="vw-tool"
-            onClick={() => (desktop ? setCollapsed(true) : setNavOpen(false))}
+            onClick={() => setNavOpen(false)}
           >
             <ChevronLeft size={20} />
-          </button>
+          </button>}
         </div>
 
         <nav
@@ -420,96 +419,41 @@ export default function Layout() {
             </div>
           ))}
         </nav>
+        <Gear />
       </aside>
-      {(!desktop || collapsed) && (
+      {desktop && collapsed && (
         <IconRail active={routeGroup} admin={user?.is_admin} />
       )}
 
+      </div>
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="workspace-topbar print:hidden flex h-16 shrink-0 items-center gap-3 border-b border-slate-200 bg-white px-4 sm:px-6">
-          {(!desktop || collapsed) && (
+          {!desktop && (
             <button
               aria-label="Open navigation"
-              aria-expanded="false"
+              aria-expanded={navOpen}
               aria-controls="workspace-navigation"
               className="vw-tool"
-              onClick={() => (desktop ? setCollapsed(false) : setNavOpen(true))}
+              onClick={() => setNavOpen(true)}
             >
               <ChevronRight size={20} />
             </button>
           )}
-          {pathname === "/" ? (
-            <Activity id={workspace.activeCompanyId} />
-          ) : (
-            <>
-              <nav
-                aria-label="Breadcrumb"
-                className="hidden min-w-0 items-center gap-1.5 text-sm sm:flex"
-              >
-                {crumbs.map((c, i) => {
-                  const last = i === crumbs.length - 1;
-                  return (
-                    <span
-                      key={`${c.label}-${i}`}
-                      className="flex items-center gap-1.5"
-                    >
-                      {i > 0 && (
-                        <Icon
-                          name="chevronRight"
-                          className="h-3.5 w-3.5 text-slate-300"
-                        />
-                      )}
-                      {c.to && !last ? (
-                        <Link
-                          to={c.to}
-                          className="text-slate-500 hover:text-slate-900"
-                        >
-                          {c.label}
-                        </Link>
-                      ) : (
-                        <span
-                          className={
-                            last
-                              ? "font-semibold text-slate-900"
-                              : "text-slate-500"
-                          }
-                        >
-                          {c.label}
-                        </span>
-                      )}
-                    </span>
-                  );
-                })}
-              </nav>
-              <span className="truncate text-sm font-semibold text-slate-900 sm:hidden">
-                {crumbs[crumbs.length - 1].label}
-              </span>
-            </>
-          )}
+          <h1 className="vw-page-name" title={title}>{title}</h1>
           <div className="ml-auto flex min-w-0 items-center gap-2">
-            <select
-              aria-label="Jump to page"
-              className="vw-jump hidden md:block"
-              value=""
-              onChange={(e) => navigate(e.target.value)}
-            >
-              <option value="" disabled>
-                Jump to page…
-              </option>
-              {NAV_SECTIONS.map((g) => (
-                <optgroup key={g.label} label={g.label}>
-                  {g.items
-                    .filter((i) => !i.adminOnly || user?.is_admin)
-                    .map((i) => (
-                      <option key={i.to} value={i.to}>
-                        {i.label}
-                      </option>
-                    ))}
-                </optgroup>
-              ))}
-            </select>
+            <Jump
+              expand={(name) => {
+                setExpanded(name);
+                if (!desktop) setNavOpen(true);
+                else if (collapsed) {
+                  const group = NAV_SECTIONS.findIndex(g => g.label === name) - 1;
+                  document.querySelector('.vw-rail [aria-controls="rail-group-' + group + '"]')?.click();
+                }
+              }}
+              groups={NAV_SECTIONS}
+              admin={user?.is_admin}
+            />
             <AccountMenu
-              settings={<Settings prefs={prefs} change={change} />}
               workspace={workspace}
               onLogout={handleLogout}
             />
@@ -517,6 +461,7 @@ export default function Layout() {
         </header>
 
         <main
+          data-invoice-detail={/^\/invoices\/(?!new(?:\/|$))[^/]+/.test(pathname)}
           ref={content}
           tabIndex={-1}
           className="outline-none flex-1 overflow-y-auto print:overflow-visible"

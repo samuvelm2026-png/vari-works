@@ -89,6 +89,8 @@ const fields = {
   ],
   branding: [
     "name:Invoice heading",
+    "paper:Paper size:A4|A5|Letter|Legal|80mm|58mm",
+    "upi:UPI ID for collections (owner only)?",
     "layout:Layout:Classic|Compact|Serif",
     "accent:Invoice accent:Plum|Slate|Teal",
     "note_label:Custom label?",
@@ -131,6 +133,7 @@ const defaults = {
   gst_rate: 18,
   tax: 0,
   frequency: "Monthly",
+  paper: "A4",
   layout: "Classic",
   budget: 0,
 };
@@ -154,7 +157,11 @@ function Receipt({ b, id }) {
 }
 function Editor({ b, k, row, close }) {
   const [form, set] = useState(
-    row?.data ||
+    (row?.data
+      ? k === "branding"
+        ? { paper: "A4", upi: "", ...row.data }
+        : row.data
+      : null) ||
       Object.fromEntries(
         fields[k].map((s) => {
           const key = s.split(":")[0];
@@ -240,6 +247,7 @@ function Editor({ b, k, row, close }) {
           const [key, label, type = "text"] = s.split(":"),
             required = !label.endsWith("?"),
             change = (e) => setField(key, e.target.value);
+          if (key === "upi" && !b.owner) return null;
           const options =
             type === "states"
               ? Object.entries(GST_STATES)
@@ -362,7 +370,9 @@ function Editor({ b, k, row, close }) {
               ],
           }}
         >
-          <small>Heading and footer preview</small>
+          <small>
+            {form.paper} · {form.layout} · Preview
+          </small>
           <h2>{form.name}</h2>
           <p>
             <b>{form.note_label}</b> {form.note_value}
@@ -554,7 +564,7 @@ export default function Records({ b, k }) {
       expenses: d.category + " · " + d.day,
       time: d.staff + " · " + d.day + " · " + d.hours + " h",
       recurring: d.frequency + " · " + (d.next || "Finished"),
-      branding: d.layout,
+      branding: d.layout + " · " + (d.paper || "A4"),
     };
     const price =
       {
@@ -583,20 +593,60 @@ export default function Records({ b, k }) {
     <>
       <div className="vw-bar">
         <h1>{names[k]}</h1>
-        {b.write && (
-          <button
-            className="btn-primary"
-            onClick={() =>
-              docs.includes(k)
-                ? launch()
-                : editor(k === "branding" ? b.list(k)[0] || {} : {})
-            }
-          >
-            <Plus size={17} />
-            {k === "branding" && b.list(k).length ? "Edit" : "New"}{" "}
-            {singular[k]}
-          </button>
-        )}
+        <div className="flex gap-2 flex-wrap">
+          {k === "customers" && (
+            <>
+              <button
+                className="btn-secondary"
+                onClick={() =>
+                  csv("customers", [
+                    [
+                      "Name",
+                      "Phone",
+                      "Email",
+                      "GSTIN",
+                      "Address",
+                      "State",
+                      "Tags",
+                    ],
+                    ...b
+                      .list("customers")
+                      .map(({ data: d }) => [
+                        d.name,
+                        d.phone,
+                        d.email,
+                        d.gstin,
+                        d.address,
+                        d.state,
+                        d.tags,
+                      ]),
+                  ])
+                }
+              >
+                Export all CSV
+              </button>
+              {b.write && (
+                <Link className="btn-secondary" to="/invoices/new">
+                  New invoice
+                </Link>
+              )}
+            </>
+          )}
+          {b.write && (
+            <button
+              className="btn-primary"
+              onClick={() =>
+                docs.includes(k)
+                  ? launch()
+                  : editor(k === "branding" ? b.list(k)[0] || {} : {})
+              }
+            >
+              <Plus size={17} />
+              {k === "branding" && b.list(k).length ? "Edit" : "New"}{" "}
+              {singular[k]}
+            </button>
+          )}
+        </div>
       </div>
       {k === "projects" && <Tasks key={b.cid} b={b} />}
       {["customers", "vendors", "quotes"].includes(k) && (
@@ -678,10 +728,31 @@ export default function Records({ b, k }) {
           <button
             className="btn-secondary"
             onClick={() =>
-              csv(k, [["Name", "Details", "Value", "State"], ...table])
+              k === "customers"
+                ? csv(k, [
+                    [
+                      "Name",
+                      "Phone",
+                      "Email",
+                      "GSTIN",
+                      "Address",
+                      "State",
+                      "Tags",
+                    ],
+                    ...rows.map(({ data: d }) => [
+                      d.name,
+                      d.phone,
+                      d.email,
+                      d.gstin,
+                      d.address,
+                      d.state,
+                      d.tags,
+                    ]),
+                  ])
+                : csv(k, [["Name", "Details", "Value", "State"], ...table])
             }
           >
-            Export CSV
+            {k === "customers" ? "Export filtered CSV" : "Export CSV"}
           </button>
         </div>
         <Grid

@@ -174,6 +174,8 @@ class Time(Entry):
 
 
 class Brand(Form):
+    paper: Literal["A4","A5","Letter","Legal","80mm","58mm"] = "A4"
+    upi: str = Field(default="",max_length=100,pattern=r"^([a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+)?$")
     accent: Literal["Plum","Slate","Teal"] = "Plum"
     note_label: str = Field(default="",max_length=48)
     note_value: str = Field(default="",max_length=160)
@@ -287,6 +289,10 @@ async def save(kind: str, data: dict, id: UUID | None = None, c=CID, u=USER, db=
         obj.receipt = old["data"].get("receipt", "")
     if isinstance(obj, Item):
         check(obj.gst_rate in ALLOWED_GST_RATES, "Unsupported GST rate")
+    if isinstance(obj, Brand) and obj.upi != (old["data"].get("upi","") if old else ""):
+        role = await db.scalar(select(CompanyMembership.role).where(
+            CompanyMembership.company_id == c, CompanyMembership.user_id == u.id))
+        check(role == "owner", "Only the owner can change the UPI ID", 403)
     if isinstance(obj, (Expense, Brand)):
         import re
 
@@ -555,7 +561,7 @@ class Payment(BaseModel):
 async def settle(i: UUID, p: Payment, c=CID, u=USER, db=DB):
     await books.guard(db,c,p.posted)
     inv = await getbill(db, c, i, True)
-    check(inv.status != InvoiceStatus.CANCELLED, "Cancelled invoices cannot be settled")
+    check(inv.status not in (InvoiceStatus.DRAFT,InvoiceStatus.CANCELLED), "Draft and cancelled invoices cannot be settled")
     check(
         date.fromisoformat(inv.invoice_date) <= p.posted <= date.today(),
         "Use a date between the invoice date and today",
@@ -715,6 +721,7 @@ async def portal(u=USER, db=DB):
                 .where(
                     Invoice.company_id == c,
                     Invoice.billing["contact"].astext == key,
+                    Invoice.status != InvoiceStatus.DRAFT,
                     Invoice.direction == InvoiceDirection.SALES,
                 )
             )
@@ -728,6 +735,7 @@ async def portal(u=USER, db=DB):
         result.append(
             dict(
                 **a,
+                brand=await db.scalar(text("SELECT data FROM business_records WHERE company_id=:c AND kind='branding' AND state='Active' ORDER BY created_at DESC LIMIT 1"), {"c":c}),
                 docs=docs,
                 invoices=[
                     InvoiceResponse.model_validate(b).model_dump(

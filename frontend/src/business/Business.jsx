@@ -1,3 +1,5 @@
+import Pay from "./Pay";
+import { useAuth } from "../context/AuthContext";
 import Skeleton from "../components/ui/Skeleton";
 import { useState, useEffect } from "react";
 import { Link, useSearchParams } from "react-router-dom";
@@ -51,8 +53,9 @@ export function Settlement({ b, id, refresh }) {
     [msg, note] = useState(""),
     [key, reset] = useState(() => crypto.randomUUID());
   const i = b.invoices.find((x) => x.id === id);
-  if (!i || i.status === "cancelled") return <Alert text={b.error} />;
-  const a = b.find(i.billing.contact)?.data,
+  if (!i || ["draft", "cancelled"].includes(i.status))
+    return <Alert text={b.error} />;
+  const a = b.find(i.billing?.contact)?.data,
     refund = kind.toLowerCase().includes("refund");
   function submit(e) {
     e.preventDefault();
@@ -87,8 +90,25 @@ export function Settlement({ b, id, refresh }) {
       </div>
       {b.write && (
         <>
-          <details>
-            <summary>Record payment, credit or refund</summary>
+          <Pay
+            invoice={i}
+            brand={b.brand}
+            company={{ legal_name: b.legalName }}
+            staff
+          />
+          <details
+            open={new URLSearchParams(window.location.search).has("record")}
+          >
+            <summary>
+              {i.direction === "purchase"
+                ? "Record payment made"
+                : "Record payment received"}
+              , credit or refund
+            </summary>
+            <p>
+              Use this form after confirming the transaction. It does not
+              transfer funds.
+            </p>
             <form onSubmit={submit} key={key}>
               <div className="vw-form">
                 <label>
@@ -109,7 +129,7 @@ export function Settlement({ b, id, refresh }) {
                   Amount (₹)
                   <input
                     name="amount"
-                    key={kind + i.open}
+                    key={kind + i.open + i.paid}
                     type="number"
                     min=".01"
                     max={refund ? i.paid : i.open}
@@ -157,7 +177,14 @@ export function Settlement({ b, id, refresh }) {
                     required={kind !== "Payment"}
                   />
                 </label>
-                <button className="btn-primary self-end" disabled={b.busy}>
+                <button
+                  className="btn-primary self-end"
+                  disabled={
+                    b.busy ||
+                    (refund ? i.paid : i.open) <= 0 ||
+                    i.invoice_date > today()
+                  }
+                >
                   Record {kind.toLowerCase()}
                 </button>
               </div>
@@ -205,7 +232,15 @@ export function Settlement({ b, id, refresh }) {
           )}
         </>
       )}
-      <Alert text={b.error || msg} />
+      {b.error ? (
+        <Alert text={b.error} />
+      ) : (
+        msg && (
+          <p role="status" className="text-green-800 py-3">
+            {msg}
+          </p>
+        )
+      )}
       <History entries={b.ledger} i={i} />
     </div>
   );
@@ -216,7 +251,10 @@ function Items() {
   useEffect(() => {
     api
       .get("/business/item-sales")
-      .then(set)
+      .then((result) => {
+        set(result);
+        err("");
+      })
       .catch((e) => err(errorText(e)));
   }, []);
   const labels = [
@@ -256,6 +294,7 @@ function Reports({ b, k }) {
     [view, filter] = useState(params.get("view") || "All"),
     [q, search] = useState(""),
     [month, period] = useState("");
+  useEffect(() => filter(params.get("view") || "All"), [params]);
   const docs = b.invoices.filter(
     (i) =>
       i.invoice_date.startsWith(month) &&
@@ -344,11 +383,20 @@ function Reports({ b, k }) {
           </button>
         </div>
         <Grid
-          labels={head}
+          labels={[...head, "Payment"]}
           rows={rows.map((r, j) => [
             <Link to={"/invoices/" + docs[j].id}>{r[0]}</Link>,
             ...r.slice(1, 6),
             ...r.slice(6).map(money),
+            b.write && docs[j].status !== "draft" && docs[j].open > 0 ? (
+              <Link to={"/invoices/" + docs[j].id + "?record=1"}>
+                {docs[j].direction === "purchase"
+                  ? "Record paid"
+                  : "Record receipt"}
+              </Link>
+            ) : (
+              "—"
+            ),
           ])}
         />
         <p>
@@ -445,7 +493,7 @@ function Reports({ b, k }) {
     </>
   );
 }
-function Thread({ docs, send, customer = false }) {
+function Thread({ docs, send, customer = false, busy = false }) {
   const [message, set] = useState("");
   return (
     <div className="vw-panel">
@@ -464,7 +512,7 @@ function Thread({ docs, send, customer = false }) {
             {(customer ? ["Message", "Review"] : ["Reply"]).map((action) => (
               <button
                 key={action}
-                disabled={!message.trim()}
+                disabled={busy || !message.trim()}
                 onClick={() => send(action, message, () => set(""))}
               >
                 {action}
@@ -487,7 +535,26 @@ function Thread({ docs, send, customer = false }) {
   );
 }
 function Inbox({ b }) {
-  const [id, choose] = useState("");
+  const clients = b.list("customers");
+  const [selected, choose] = useState("");
+  const id = clients.find((x) => x.id === selected)?.id || clients[0]?.id;
+  const contact = b.find(id)?.data;
+  if (!clients.length)
+    return (
+      <section className="vw-panel">
+        <h1>Client messages</h1>
+        <p className="my-4">
+          Add a customer with their email and enable portal access to start a
+          conversation.
+        </p>
+        <Link
+          className="btn-primary"
+          to={b.write ? "/customers?new=1" : "/customers"}
+        >
+          {b.write ? "Add customer" : "View customers"}
+        </Link>
+      </section>
+    );
   return (
     <div className="vw-panel">
       <h1>Client messages</h1>
@@ -497,7 +564,6 @@ function Inbox({ b }) {
         value={id}
         onChange={(e) => choose(e.target.value)}
       >
-        <option value="">Choose customer</option>
         {b.list("customers").map((r) => (
           <option key={r.id} value={r.id}>
             {r.data.name} ·{" "}
@@ -506,12 +572,31 @@ function Inbox({ b }) {
           </option>
         ))}
       </select>
+      {!contact?.portal ? (
+        <p>
+          Open{" "}
+          <Link className="underline" to="/customers">
+            Customers → Edit
+          </Link>
+          , add an email and enable portal access for this customer.
+        </p>
+      ) : (
+        <p>
+          Messages appear in the customer portal after {contact.email} is
+          verified. They are not sent by email.
+        </p>
+      )}
+      {!b.list("messages").some((x) => x.data.contact === id) && (
+        <p className="my-3">No messages yet.</p>
+      )}
       {id && (
         <Thread
+          busy={b.busy}
           key={id}
           docs={b.list("messages").filter((x) => x.data.contact === id)}
           send={
             b.write &&
+            contact?.portal &&
             ((_, name, done) =>
               b.run(
                 () => api.post("/business/reply", { contact: id, name }),
@@ -524,6 +609,7 @@ function Inbox({ b }) {
   );
 }
 function Portal() {
+  const { user, refreshUser } = useAuth();
   const [data, set] = useState(null),
     [error, err] = useState(""),
     [id, open] = useState(""),
@@ -557,7 +643,32 @@ function Portal() {
   return (
     <>
       <h1 className="text-2xl font-bold">Customer portal</h1>
-      <Alert text={error} />
+      {error &&
+      (!user.is_email_verified || error.includes("Verify your email")) ? (
+        <section className="vw-panel">
+          <h2>Verify your email</h2>
+          <p className="my-3">
+            1. Request a verification link for {user.email}.
+          </p>
+          <p>2. Open the link in your inbox, then return here.</p>
+          <p className="my-3">
+            3. Refresh access to view shared invoices, payments and messages.
+          </p>
+          <div className="vw-links">
+            <Link to="/resend-verification">Send verification link</Link>
+            <button
+              onClick={() => {
+                refreshUser();
+                load();
+              }}
+            >
+              Refresh access
+            </button>
+          </div>
+        </section>
+      ) : (
+        <Alert text={error} />
+      )}
       {!data && !error && <Skeleton />}
       {data?.length === 0 && (
         <div className="vw-panel">
@@ -611,7 +722,8 @@ function Portal() {
                   </button>
                   <button onClick={() => open("")}>Close</button>
                 </div>
-                <InvoiceSheet invoice={i} company={a} />
+                <Pay invoice={i} company={a} brand={a.brand} />
+                <InvoiceSheet brand={a.brand} invoice={i} company={a} />
                 <History i={i} entries={a.ledger} />
               </>
             )}
@@ -652,6 +764,7 @@ function Portal() {
                 </div>
               ))}
             <Thread
+              busy={busy}
               docs={a.docs}
               customer
               send={(action, msg, done) => act(a, a.id, action, msg, done)}
