@@ -29,7 +29,7 @@ export async function downloadPdf(source, number) {
   const body = sheet.querySelector("tbody");
   const rows = Array.from(body.rows);
   body.replaceChildren();
-  const totals = sheet.querySelector(".bill-end");
+  const totals = sheet.querySelector(".bill-summary-group") || sheet.querySelector(".bill-end");
   totals.remove();
   document.body.append(sheet);
   try {

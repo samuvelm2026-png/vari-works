@@ -60,5 +60,6 @@ async def next_invoice_number(db: AsyncSession, company_id: uuid.UUID, direction
     seq.last_number += 1
     await db.flush()
 
-    number = f"{prefix if direction == 'sales' else 'PUR'}/{fy}/{seq.last_number:05d}"
+    label = fy[2:] if direction == "sales" else fy
+    number = f"{prefix if direction == 'sales' else 'PUR'}/{label}/{seq.last_number:05d}"
     return number, fy

@@ -8,7 +8,7 @@ import { useParams, useNavigate, Link } from "react-router-dom";
 import { useCompany } from "../../context/CompanyContext";
 import { downloadBill } from "../ocr/PrivateBills";
 import { invoicesApi } from "../../api/invoices";
-import { einvoiceApi } from "../../api/modules";
+
 import { PageHeader, ErrorBanner } from "../../components/ui/Primitives";
 
 export default function InvoiceDetail() {
@@ -52,7 +52,7 @@ export default function InvoiceDetail() {
   useEffect(load, [id]);
 
   const handleCancel = async () => {
-    if (!confirm("Cancel this invoice?")) return;
+    if (!confirm(invoice.portal ? "Local cancellation does not cancel an IRN or e-way bill. Check the issuing portal first. Continue locally?" : "Cancel this invoice?")) return;
     try {
       await invoicesApi.cancel(id);
       load();
@@ -70,22 +70,10 @@ export default function InvoiceDetail() {
     }
   };
 
-  const handleGenerateIrn = async () => {
-    setActionMsg("");
-    try {
-      const res = await einvoiceApi.generateIrn(id);
-      setActionMsg(`IRN generated: ${res.irn}`);
-    } catch (err) {
-      setActionMsg(
-        err.message ||
-          "IRN generation is not available yet — requires IRP/NIC credentials to be configured on the backend.",
-      );
-    }
-  };
-
   if (loading || (!b.ready && !b.error)) return <Skeleton variant="invoice" />;
   if (error) return <ErrorBanner message={error} />;
   if (!invoice) return null;
+  if (invoice.company_id !== activeCompany?.id) return <Link to="/invoices">Open invoices for the selected company</Link>;
 
   return (
     <div>
@@ -135,9 +123,8 @@ export default function InvoiceDetail() {
               >
                 <Copy size={15} aria-hidden="true" /> Duplicate
               </button>
-              <button className="btn-secondary" onClick={handleGenerateIrn}>
-                Generate IRN
-              </button>
+              {invoice.direction==="sales" && ["pending","finalized"].includes(invoice.status) &&
+                <Link className="btn-secondary" to={"/einvoice?sale="+id}>E-Invoice / E-Way Bill</Link>}
               {invoice.status !== "cancelled" && (
                 <button
                   className="invoice-action cancel"
@@ -157,10 +144,10 @@ export default function InvoiceDetail() {
         </p>
       )}
 
-      <Settlement b={b} id={invoice.id} refresh={() => load(true)} />
+      <Settlement key={invoice.id+":"+b.invoices.find(x=>x.id===invoice.id)?.open} b={b} id={invoice.id} refresh={() => load(true)} />
       <InvoiceSheet
         brand={{ ...b.brand, paper: paper || b.brand?.paper || "A4" }}
-        invoice={invoice}
+        invoice={{...invoice, open:b.invoices.find(x=>x.id===invoice.id)?.open}}
         company={activeCompany}
       />
 

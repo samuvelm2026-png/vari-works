@@ -246,7 +246,7 @@ export default function InvoiceList() {
                           title="View balance and payment options"
                           to={"/invoices/" + inv.id + "?record=1"}
                         >
-                          {inv.payment_status} ↗
+                          {inv.payment_status} · {inv.direction==="purchase"?"Pay":"Collect"} ↗
                         </Link>
                       ) : (
                         inv.payment_status

@@ -90,7 +90,8 @@ const fields = {
   branding: [
     "name:Invoice heading",
     "paper:Paper size:A4|A5|Letter|Legal|80mm|58mm",
-    "upi:UPI ID for collections (owner only)?",
+    "upi:Business UPI ID for collections (owner only)?",
+    "mcc:Merchant category code (4 digits if issued by your bank)?",
     "layout:Layout:Classic|Compact|Serif",
     "accent:Invoice accent:Plum|Slate|Teal",
     "note_label:Custom label?",
@@ -159,7 +160,7 @@ function Editor({ b, k, row, close }) {
   const [form, set] = useState(
     (row?.data
       ? k === "branding"
-        ? { paper: "A4", upi: "", ...row.data }
+        ? { paper: "A4", upi: "", mcc: "", ...row.data }
         : row.data
       : null) ||
       Object.fromEntries(
@@ -247,7 +248,7 @@ function Editor({ b, k, row, close }) {
           const [key, label, type = "text"] = s.split(":"),
             required = !label.endsWith("?"),
             change = (e) => setField(key, e.target.value);
-          if (key === "upi" && !b.owner) return null;
+          if (["upi","mcc"].includes(key) && !b.owner) return null;
           const options =
             type === "states"
               ? Object.entries(GST_STATES)
@@ -485,7 +486,9 @@ function Statement({ b, r }) {
             i.status === "cancelled" ? "Cancelled" : money(i.grand_total),
             money(i.paid),
             money(i.credit),
-            money(i.open),
+            b.write && i.open>0 && !["draft","cancelled"].includes(i.status)
+              ? <Link to={"/invoices/"+i.id+"?record=1"}>{money(i.open)} · {i.direction==="purchase"?"Pay":"Collect"} ↗</Link>
+              : money(i.open),
           ])}
       />
       <strong>Outstanding {money(sum(rows, (i) => i.open))}</strong>

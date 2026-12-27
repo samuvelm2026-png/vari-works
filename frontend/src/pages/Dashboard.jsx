@@ -318,7 +318,9 @@ export default function Dashboard() {
               i.party_name,
               i.invoice_date,
               amount(i.grand_total),
-              <span className="dash-status" data-stage={i.stage}>
+              b.write && i.open>0 && !["draft","cancelled"].includes(i.status)
+              ? <Link to={"/invoices/"+i.id+"?record=1"}>{i.stage} · {i.direction==="purchase"?"Pay":"Collect"} ↗</Link>
+              : <span className="dash-status" data-stage={i.stage}>
                 {i.stage}
               </span>,
             ])}

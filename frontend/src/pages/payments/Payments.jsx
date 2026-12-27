@@ -12,13 +12,13 @@ export default function Payments() {
   const [challan, setChallan] = useState(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
-  const [cpinMsg, setCpinMsg] = useState('')
+
 
   const loadLiability = async () => {
     setLoading(true)
     setError('')
     setChallan(null)
-    setCpinMsg('')
+    setLiability(null)
     try {
       const data = await paymentsApi.liability(period)
       setLiability(data)
@@ -30,35 +30,29 @@ export default function Payments() {
   }
 
   const handleCreateChallan = async () => {
+    setLoading(true)
     setError('')
     try {
       const c = await paymentsApi.createChallan(period)
       setChallan(c)
     } catch (err) {
       setError(err.detail || 'Failed to create challan')
-    }
-  }
-
-  const handleGenerateCpin = async () => {
-    if (!challan) return
-    setCpinMsg('')
-    try {
-      const updated = await paymentsApi.generateCpin(challan.id)
-      setChallan(updated)
-    } catch (err) {
-      setCpinMsg(err.detail || 'CPIN generation is not available yet — requires the GSTN payment gateway to be configured on the backend.')
-    }
+    } finally { setLoading(false) }
   }
 
   return (
     <RequireActiveCompany activeCompanyId={activeCompanyId}>
       <PageHeader title="Payments" subtitle="Local estimate before verified ITC and government ledger adjustments. Draft only; do not use as final payment advice." />
 
+      <div className="mb-5 flex flex-wrap gap-3 items-center">
+        <a className="btn-primary" href="https://www.gst.gov.in/" target="_blank" rel="noopener noreferrer">Pay GST on official portal ↗</a>
+        <span className="text-sm">Choose Services → Payments → Create Challan. Verify the tax period and amount there.</span>
+      </div>
       <Card className="mb-6">
         <div className="flex items-end gap-4 flex-wrap">
           <div>
             <label className="label">Period</label>
-            <input type="month" className="input w-48" value={period} onChange={(e) => setPeriod(e.target.value)} />
+            <input type="month" className="input w-48" value={period} disabled={loading} onChange={(e) => {setPeriod(e.target.value);setChallan(null);setLiability(null);setError("")}} />
           </div>
           <button className="btn-primary" onClick={loadLiability} disabled={loading}>
             {loading ? 'Calculating…' : 'Calculate liability'}
@@ -111,12 +105,6 @@ export default function Payments() {
               <p className="font-semibold text-slate-800">{challan.cpin || '— not generated —'}</p>
             </div>
           </div>
-          {!challan.cpin && (
-            <button className="btn-secondary" onClick={handleGenerateCpin}>
-              Generate CPIN
-            </button>
-          )}
-          {cpinMsg && <p className="text-sm text-slate-600 mt-3">{cpinMsg}</p>}
         </Card>
       )}
     </RequireActiveCompany>

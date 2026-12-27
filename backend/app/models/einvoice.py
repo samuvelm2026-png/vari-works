@@ -11,10 +11,8 @@ from app.models.mixins import TimestampMixin, UUIDPrimaryKeyMixin
 
 class EInvoiceRecord(Base, UUIDPrimaryKeyMixin, TimestampMixin):
     """
-    IRN/EWB stay NULL until services/irp_client.py actually calls the
-    NIC/IRP API. No placeholder or randomly generated IRN is written here --
-    an empty `irn` column is the honest signal that generation hasn't
-    happened yet, instead of a fake-looking success state.
+    User-confirmed portal imports have irp_status="portal_import".
+    These are not provider acknowledgements or signature verification.
     """
     __tablename__ = "einvoice_records"
 

@@ -39,7 +39,7 @@ export default function Login() {
       const profile = await login({ ...form, remember: rememberMe });
       navigate(
         location.state?.from?.pathname === "/portal"
-          ? "/portal"
+          ? "/portal" + (location.state.from.search || "")
           : profile.is_admin
             ? "/admin"
             : "/",

@@ -50,6 +50,7 @@ function History({ entries, i }) {
 }
 export function Settlement({ b, id, refresh }) {
   const [kind, set] = useState("Payment"),
+    [payAmount, changeAmount] = useState(null),
     [msg, note] = useState(""),
     [key, reset] = useState(() => crypto.randomUUID());
   const i = b.invoices.find((x) => x.id === id);
@@ -60,6 +61,10 @@ export function Settlement({ b, id, refresh }) {
   function submit(e) {
     e.preventDefault();
     const data = Object.fromEntries(new FormData(e.target));
+    if (((kind==="Payment" && data.method==="UPI") || data.method==="PayPal") && !data.reference.trim()) {
+      note("Enter the confirmed transaction reference first.");
+      return;
+    }
     if (
       confirm(
         "Record " +
@@ -75,6 +80,7 @@ export function Settlement({ b, id, refresh }) {
         () => api.post("/business/settle/" + id, { ...data, id: key, kind }),
         () => {
           reset(crypto.randomUUID());
+          changeAmount(null);
           note("Entry recorded");
           refresh();
         },
@@ -90,14 +96,15 @@ export function Settlement({ b, id, refresh }) {
       </div>
       {b.write && (
         <>
-          <Pay
+          {kind === "Payment" && <Pay
+            book={b} onAmount={changeAmount} payAmount={payAmount}
             invoice={i}
             brand={b.brand}
             company={{ legal_name: b.legalName }}
             staff
-          />
+          />}
           <details
-            open={new URLSearchParams(window.location.search).has("record")}
+            open={new URLSearchParams(window.location.search).has("record") || kind !== "Payment"}
           >
             <summary>
               {i.direction === "purchase"
@@ -116,7 +123,7 @@ export function Settlement({ b, id, refresh }) {
                   <select
                     className="input"
                     value={kind}
-                    onChange={(e) => set(e.target.value)}
+                    onChange={(e) => {set(e.target.value);changeAmount(null)}}
                   >
                     {["Payment", "Credit", "Refund", "Credit refund"].map(
                       (x) => (
@@ -133,7 +140,9 @@ export function Settlement({ b, id, refresh }) {
                     type="number"
                     min=".01"
                     max={refund ? i.paid : i.open}
-                    defaultValue={refund ? i.paid : i.open}
+                    {...(kind==="Payment"
+                      ? {value:payAmount??i.open,onChange:e=>changeAmount(e.target.value)}
+                      : {defaultValue:refund?i.paid:i.open})}
                     step=".01"
                     required
                     className="input"
@@ -141,9 +150,9 @@ export function Settlement({ b, id, refresh }) {
                 </label>
                 <label>
                   Method
-                  <select className="input" name="method">
+                  <select className="input" name="method" key={kind}>
                     {[
-                      "UPI",
+                      ...(i.supply_type==="export" ? (kind==="Credit"||i.direction!=="sales"?[]:["PayPal"]) : ["UPI"]),
                       "Bank transfer",
                       "Cash",
                       "Credit card",
@@ -169,7 +178,7 @@ export function Settlement({ b, id, refresh }) {
                   />
                 </label>
                 <label>
-                  Reason / reference
+                  Reference (required for UPI and PayPal) or reason
                   <input
                     className="input"
                     name="reference"
@@ -222,7 +231,7 @@ export function Settlement({ b, id, refresh }) {
                       i.invoice_number +
                       " at " +
                       location.origin +
-                      "/portal",
+                      "/portal?invoice="+i.id,
                   )
                 }
               >
@@ -236,7 +245,7 @@ export function Settlement({ b, id, refresh }) {
         <Alert text={b.error} />
       ) : (
         msg && (
-          <p role="status" className="text-green-800 py-3">
+          <p role="status" className={msg.startsWith("Enter")?"text-amber-800 py-3":"text-green-800 py-3"}>
             {msg}
           </p>
         )
@@ -388,11 +397,11 @@ function Reports({ b, k }) {
             <Link to={"/invoices/" + docs[j].id}>{r[0]}</Link>,
             ...r.slice(1, 6),
             ...r.slice(6).map(money),
-            b.write && docs[j].status !== "draft" && docs[j].open > 0 ? (
+            b.write && !["draft","cancelled"].includes(docs[j].status) && docs[j].open > 0 ? (
               <Link to={"/invoices/" + docs[j].id + "?record=1"}>
                 {docs[j].direction === "purchase"
-                  ? "Record paid"
-                  : "Record receipt"}
+                  ? "Pay supplier ↗"
+                  : "Collect ↗"}
               </Link>
             ) : (
               "—"
@@ -400,7 +409,7 @@ function Reports({ b, k }) {
           ])}
         />
         <p>
-          Open an invoice to record a payment. Summary figures cover all dates.
+          Open a balance to pay, collect or record a confirmed payment. Summary figures cover all dates.
         </p>
       </div>
       {k === "analytics" && (
@@ -609,16 +618,17 @@ function Inbox({ b }) {
   );
 }
 function Portal() {
+  const [params]=useSearchParams();
   const { user, refreshUser } = useAuth();
   const [data, set] = useState(null),
     [error, err] = useState(""),
-    [id, open] = useState(""),
+    [id, open] = useState(params.get("invoice")||""),
     [busy, lock] = useState(false);
   const load = () =>
     api
       .get("/business/portal", { useCompany: false })
-      .then(set)
-      .catch((e) => err(errorText(e)));
+      .then(value=>{set(value);err("")})
+      .catch((e) => {set(null);err(errorText(e))});
   useEffect(() => {
     load();
   }, []);
@@ -697,7 +707,7 @@ function Portal() {
                   disabled={busy}
                   onClick={() => act(a, x.id, "Viewed", "", () => open(x.id))}
                 >
-                  View invoice
+                  {x.open>0?"View & pay":"View invoice"}
                 </button>,
               ])}
             />
@@ -723,6 +733,7 @@ function Portal() {
                   <button onClick={() => open("")}>Close</button>
                 </div>
                 <Pay invoice={i} company={a} brand={a.brand} />
+                <button className="btn-secondary" disabled={busy} onClick={load}>Refresh balance</button>
                 <InvoiceSheet brand={a.brand} invoice={i} company={a} />
                 <History i={i} entries={a.ledger} />
               </>

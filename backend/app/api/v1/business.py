@@ -175,7 +175,8 @@ class Time(Entry):
 
 class Brand(Form):
     paper: Literal["A4","A5","Letter","Legal","80mm","58mm"] = "A4"
-    upi: str = Field(default="",max_length=100,pattern=r"^([a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+)?$")
+    upi: str = Field(default="", max_length=100, pattern=r"^([a-zA-Z0-9._-]{2,64}@[a-zA-Z0-9][a-zA-Z0-9.-]{1,34})?$")
+    mcc: str = Field(default="", pattern=r"^([0-9]{4})?$")
     accent: Literal["Plum","Slate","Teal"] = "Plum"
     note_label: str = Field(default="",max_length=48)
     note_value: str = Field(default="",max_length=160)
@@ -289,10 +290,10 @@ async def save(kind: str, data: dict, id: UUID | None = None, c=CID, u=USER, db=
         obj.receipt = old["data"].get("receipt", "")
     if isinstance(obj, Item):
         check(obj.gst_rate in ALLOWED_GST_RATES, "Unsupported GST rate")
-    if isinstance(obj, Brand) and obj.upi != (old["data"].get("upi","") if old else ""):
+    if isinstance(obj, Brand) and any(getattr(obj, key) != (old["data"].get(key, "") if old else "") for key in ("upi", "mcc")):
         role = await db.scalar(select(CompanyMembership.role).where(
             CompanyMembership.company_id == c, CompanyMembership.user_id == u.id))
-        check(role == "owner", "Only the owner can change the UPI ID", 403)
+        check(role == "owner", "Only the owner can change UPI payment settings", 403)
     if isinstance(obj, (Expense, Brand)):
         import re
 
@@ -539,6 +540,36 @@ async def transition(i: UUID, state: str, c=CID, u=USER, db=DB):
     return await change(db, c, u, await read(db, c, i), state)
 
 
+class PayPalLink(BaseModel):
+    url: str = Field(max_length=160, pattern=r"^(https://(www\.)?paypal\.com/ncp/payment/[A-Za-z0-9_-]{6,80})?$")
+    balance: Decimal = Field(gt=0, decimal_places=2, max_digits=14)
+
+
+@router.post("/paypal/{i}")
+async def paypal_link(i: UUID, p: PayPalLink, c=CID, u=USER, db=DB):
+    role = await db.scalar(select(CompanyMembership.role).where(
+        CompanyMembership.company_id == c, CompanyMembership.user_id == u.id))
+    check(role == "owner", "Only the owner can change a PayPal link", 403)
+    inv = await getbill(db, c, i, True)
+    check(inv.direction.value == "sales" and inv.supply_type.value == "export"
+          and inv.status in (InvoiceStatus.PENDING, InvoiceStatus.FINALIZED),
+          "Use an active export sales invoice")
+    applied = await db.scalar(text("""
+        SELECT COALESCE(SUM(CASE WHEN kind IN ('Payment','Credit') THEN amount
+          WHEN kind='Refund' THEN -amount ELSE 0 END),0) FROM settlements
+        WHERE company_id=:c AND invoice_id=:i"""), {"c":c,"i":i})
+    check(inv.grand_total - applied == p.balance, "Balance changed. Refresh the invoice first.", 409)
+    meta = dict(inv.billing or {})
+    if p.url:
+        meta["paypal_url"] = p.url
+    else:
+        meta.pop("paypal_url", None)
+    inv.billing = meta
+    await audit(db,c,u,"invoice",i,"paypal_link_saved" if p.url else "paypal_link_removed")
+    await db.commit()
+    return {"ok":True}
+
+
 class Payment(BaseModel):
     id: UUID
     amount: Decimal = Field(gt=0, max_digits=14, decimal_places=2)
@@ -552,6 +583,7 @@ class Payment(BaseModel):
         "Net banking",
         "Cheque",
         "Gateway",
+        "PayPal",
     ]
     reference: str = Field(default="", max_length=200)
     posted: date
@@ -567,6 +599,17 @@ async def settle(i: UUID, p: Payment, c=CID, u=USER, db=DB):
         "Use a date between the invoice date and today",
     )
     check(p.kind == "Payment" or p.reference.strip(), "A reason is required")
+    if p.method == "PayPal":
+        check(inv.supply_type.value=="export" and inv.direction.value=="sales" and p.kind!="Credit",
+              "Use PayPal only for international sales payments or refunds")
+        check(p.reference.strip(), "Enter the PayPal transaction ID")
+    if p.method in ("UPI","PayPal") and p.kind=="Payment" and p.reference.strip():
+        prior = await db.scalar(text("""
+            SELECT id FROM settlements WHERE company_id=:c AND invoice_id=:i
+            AND kind='Payment' AND method=:method
+            AND lower(trim(reference))=lower(trim(:ref)) LIMIT 1"""),
+            {"i":i,"c":c,"method":p.method,"ref":p.reference})
+        check(not prior,"This payment reference has already been recorded for this invoice.",409)
     rows = await query(
         db,
         "SELECT kind,amount FROM settlements WHERE invoice_id=:i AND company_id=:c",
@@ -600,6 +643,8 @@ async def settle(i: UUID, p: Payment, c=CID, u=USER, db=DB):
         )
     except IntegrityError:
         raise HTTPException(409, "Payment already submitted")
+    if "paypal_url" in (inv.billing or {}):
+        inv.billing = {k:v for k,v in inv.billing.items() if k!="paypal_url"}
     balance = inv.grand_total - paid - credit
     inv.payment_status = (
         ("settled" if credit else "paid")
@@ -673,7 +718,7 @@ async def dispatch(db, c, u, i, reminder, automatic=False):
     await send_notice(
         contact["email"],
         ("Reminder for " if reminder else "") + "Invoice " + b.invoice_number,
-        f"{company.legal_name}\nInvoice total INR {b.grand_total}\nSign in with your verified email to view the invoice and current balance:\n{settings.FRONTEND_ORIGIN.rstrip('/')}/portal",
+        f"{company.legal_name}\nInvoice total INR {b.grand_total}\nSign in with your verified email to view the invoice and current balance:\n{settings.FRONTEND_ORIGIN.rstrip('/')}/portal?invoice={b.id}",
     )
     b.billing = {
         **b.billing,

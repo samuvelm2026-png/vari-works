@@ -137,6 +137,10 @@ async def get_invoice(invoice_id: UUID, company_id: UUID = Depends(get_current_a
     invoice = result.scalar_one_or_none()
     if invoice is None:
         raise HTTPException(status_code=404, detail="Invoice not found")
+    from app.models.einvoice import EInvoiceRecord
+    link = await db.scalar(select(EInvoiceRecord).where(EInvoiceRecord.invoice_id==invoice_id))
+    if link and not link.is_cancelled and invoice.status in (InvoiceStatus.PENDING, InvoiceStatus.FINALIZED):
+        invoice.portal = dict(irn=link.irn, ewb=link.ewb_number, qr=link.signed_qr_code)
     return invoice
 
 

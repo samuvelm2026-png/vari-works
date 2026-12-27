@@ -110,6 +110,13 @@ const NAV_SECTIONS = [
   },
 ];
 
+// Keep all accounting pages in Jump and page titles. Inventory owns their sidebar entry.
+const inventoryTabs = new Set(["accounts", "bank-reconciliation", "financials"]);
+const SIDEBAR_SECTIONS = NAV_SECTIONS.map(section => ({
+  ...section,
+  items: section.items.filter(item => !inventoryTabs.has(item.to.slice(1))),
+}));
+
 const NAV_ITEMS = NAV_SECTIONS.flatMap((s) => s.items);
 
 function usePageTitle(companyId) {
@@ -183,7 +190,7 @@ function IconRail({ active, admin }) {
         <LayoutGrid size={21} />
       </NavLink>
       <nav aria-label="Quick navigation">
-        {NAV_SECTIONS.slice(1).map(({ label, items }, index) => {
+        {SIDEBAR_SECTIONS.slice(1).map(({ label, items }, index) => {
           const Glyph = sectionIcons[label];
           const id = "rail-group-" + index;
           return (
@@ -249,6 +256,7 @@ export default function Layout() {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const { title, sectionKey } = usePageTitle(workspace.activeCompany?.id);
+  const sidebarKey = inventoryTabs.has(sectionKey) ? "inventory" : sectionKey;
   const [collapsed, setCollapsed] = useState(false);
   const [navOpen, setNavOpen] = useState(false);
 
@@ -336,7 +344,7 @@ export default function Layout() {
           className="flex-1 space-y-5 overflow-y-auto px-3 py-4 [scrollbar-width:thin]"
           aria-label="Main"
         >
-          {NAV_SECTIONS.map((section) => (
+          {SIDEBAR_SECTIONS.map((section) => (
             <div key={section.label}>
               {section.label === "Overview" ? (
                 <p className="nav-heading">Overview</p>
@@ -377,7 +385,7 @@ export default function Layout() {
                       end={item.end}
                       className={({ isActive }) =>
                         `group relative flex items-center gap-3 rounded-lg px-3 py-2 text-[14px] font-medium transition-colors duration-150 ${
-                          sectionKey === item.icon ||
+                          sidebarKey === item.icon ||
                           (isActive &&
                             sectionKey !== "quotes" &&
                             sectionKey !== "drafts" &&
@@ -390,7 +398,7 @@ export default function Layout() {
                     >
                       {({ isActive }) => (
                         <>
-                          {(sectionKey === item.icon ||
+                          {(sidebarKey === item.icon ||
                             (isActive &&
                               ![
                                 "quotes",

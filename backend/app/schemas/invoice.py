@@ -89,6 +89,7 @@ class InvoiceUpdateStatus(BaseModel):
 
 
 class InvoiceResponse(BaseModel):
+    portal: dict | None = None
     id: UUID
     company_id: UUID
     invoice_number: str
@@ -121,6 +122,7 @@ class InvoiceResponse(BaseModel):
 
 
 class InvoiceListItem(BaseModel):
+    supply_type: SupplyType
     party_gstin: Optional[str] = None
     party_state_code: Optional[str] = None
     cgst_amount: Decimal = Decimal(0)

@@ -1,0 +1,11 @@
+details.vw-pay{background:#fcfaff;border:1px solid #ddcfe9;border-radius:14px;margin:14px 0;scroll-margin-top:90px;color:#362346;font-size:14px;line-height:1.45}
+.vw-pay>summary{cursor:pointer;font-weight:650;color:#501768;padding:14px 18px}
+.vw-pay-body{padding:0 18px 16px;display:grid;gap:12px;overflow-wrap:anywhere}
+.vw-pay-fields,.vw-pay-choices,.vw-pay-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.vw-pay-fields label{width:min(100%,265px);font-weight:600}
+.vw-pay-choices{padding:14px;border-radius:10px;background:white;gap:20px}
+.vw-pay-choices>div{flex:1 1 260px}
+.vw-pay-actions{gap:8px}
+.vw-pay-actions a,.vw-pay-actions button{border:1px solid #d8c4e6;border-radius:8px;font-weight:600;background:#f8f3fc;color:#501768;padding:9px 13px}
+.vw-pay-actions a,.vw-pay-actions button:hover{color:white;background:#501768}
+@media print{.vw-pay{display:none!important}}

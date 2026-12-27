@@ -1,3 +1,5 @@
+import { QRCodeSVG } from "qrcode.react";
+import { paymentRequest } from "../../business/paymentLinks";
 import logo from "../../assets/logo.png";
 
 const money = (value) =>
@@ -9,6 +11,7 @@ const money = (value) =>
 
 export default function InvoiceSheet({ invoice, company, brand }) {
   const sales = invoice.direction === "sales";
+  const request = sales && paymentRequest(invoice,company,brand,null,invoice.open);
   const industry =
     invoice.industry_details?.custom_industry ||
     invoice.industry_mode?.replace(/_/g, " ");
@@ -127,6 +130,7 @@ export default function InvoiceSheet({ invoice, company, brand }) {
           </tbody>
         </table>
       </div>
+      <div className="bill-summary-group">
       <div className="bill-end">
         <dl className="bill-totals">
           {[
@@ -157,6 +161,21 @@ export default function InvoiceSheet({ invoice, company, brand }) {
           )}
           <p>{brand?.footer}</p>
         </div>
+      </div>
+      {invoice.portal && <section style={{breakInside:"avoid",overflowWrap:"anywhere",padding:"12px 0"}}>
+        {invoice.portal.irn && <p>IRN · {invoice.portal.irn}</p>}
+        {invoice.portal.ewb && <p>E-Way Bill · {invoice.portal.ewb}</p>}
+        {invoice.portal.qr && <QRCodeSVG value={invoice.portal.qr} size={200} level="L" marginSize={4} style={{maxWidth:"100%",height:"auto"}} />}
+        <small>Portal reference imported by user. Check status with the issuer.</small>
+      </section>}
+      {request && <section style={{display:"flex",flexWrap:"wrap",alignItems:"center",gap:12,marginTop:10,breakInside:"avoid"}}>
+        <QRCodeSVG value={request.upi} size={140} marginSize={4} title="UPI payment QR"/>
+        <div style={{flex:"1 1 130px",overflowWrap:"anywhere"}}>
+          <strong>Pay by UPI · {money(invoice.open)}</strong>
+          <p>{request.pn} · {request.pa}</p>
+          <small>Balance at time of printing. Verify the current amount and payee before paying.</small>
+        </div>
+      </section>}
       </div>
     </article>
   );
