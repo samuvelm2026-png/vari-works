@@ -1,6 +1,7 @@
 """Company billing workspace. Documents are kept outside the GST register until issued."""
 
 from app.services import books
+from app.services.financial_year import financial_year_for_date
 from datetime import date, timedelta, datetime, timezone
 from uuid import UUID, uuid4
 from decimal import Decimal
@@ -367,7 +368,8 @@ class Details(BaseModel):
 
 
 class Document(BaseModel):
-    kind: Literal["drafts", "quotes", "orders", "challans", "issue"]
+    advance_percent: Decimal = Field(default=Decimal(0), ge=0, le=100, decimal_places=2)
+    kind: Literal["drafts", "proformas", "quotes", "orders", "challans", "issue"]
     invoice: InvoiceCreate
     details: Details
     id: UUID | None = None
@@ -415,7 +417,7 @@ async def document(form: Document, c=CID, u=USER, db=DB):
         check(pr["data"]["contact"] == d["contact"], "Project customer mismatch")
     for item in set(form.details.items):
         await read(db, c, item, "items")
-    if k in ("quotes", "challans", "orders"):
+    if k in ("quotes", "proformas", "challans", "orders"):
         check(
             d["contact"] and ((p.direction.value == "purchase") == (k == "orders")),
             "Select a matching saved customer or vendor",
@@ -423,6 +425,34 @@ async def document(form: Document, c=CID, u=USER, db=DB):
     if form.id:
         old = await read(db, c, form.id, k)
         check(old["state"] == "Draft", "Only drafts can be edited")
+    extra = {}
+    quote = None
+    if k == "proformas":
+        fy = financial_year_for_date(p.invoice_date)
+        if form.id:
+            previous = old["data"]
+            check(not form.source, "Cannot replace the source quotation")
+            check(previous["number"].startswith(f"PI/{fy}/"), "Keep the original financial year")
+            number = previous["number"]
+            quote_id = previous.get("quote_id")
+        else:
+            # The company lock serializes allocation. Proformas are never deleted.
+            count = await db.scalar(text(
+                "SELECT count(*) FROM business_records WHERE company_id=:c AND kind='proformas' AND data->>'number' LIKE :prefix"
+            ), {"c": c, "prefix": f"PI/{fy}/%"})
+            number = f"PI/{fy}/{count+1:05d}"
+            quote_id = form.source
+        if quote_id:
+            quote = await read(db,c,UUID(str(quote_id)),"quotes")
+            q = quote["data"]
+            check(quote["state"]=="Accepted" and q.get("proforma_id")==(
+                str(form.id) if form.id else None), "Quotation unavailable or already converted",409)
+            original = InvoiceCreate.model_validate(q["invoice"])
+            check(q["details"]["contact"]==d["contact"] and original.line_items==p.line_items
+                  and original.party_state_code==p.party_state_code and original.is_export==p.is_export
+                  and original.is_lut_export==p.is_lut_export, "Keep the accepted quotation customer, lines and tax treatment")
+        extra = dict(number=number, quote_id=str(quote_id) if quote_id else None,
+                     advance_percent=str(form.advance_percent), advances=[])
     if k == "issue":
         check(not form.id)
         source = await read(db, c, form.source) if form.source else None
@@ -432,6 +462,7 @@ async def document(form: Document, c=CID, u=USER, db=DB):
                 source["state"]
                 in {
                     "quotes": ["Accepted"],
+                    "proformas": ["Sent"],
                     "orders": ["Received"],
                     "challans": ["Delivered"],
                     "drafts": ["Draft"],
@@ -442,6 +473,12 @@ async def document(form: Document, c=CID, u=USER, db=DB):
                 409,
             )
             sd = source["data"]
+            if sk=="quotes":
+                check(not sd.get("proforma_id"),"Convert the linked proforma instead",409)
+            if sk=="proformas":
+                check(p.invoice_date.isoformat()>=sd["invoice"]["invoice_date"], "Invoice cannot precede proforma")
+                check(all(a["posted"]<=p.invoice_date.isoformat() for a in sd["advances"]), "Invoice cannot precede advance")
+                d["proforma_number"]=sd["number"]
             if sk in ("time", "expenses"):
                 check(
                     sd["billable"]
@@ -467,6 +504,22 @@ async def document(form: Document, c=CID, u=USER, db=DB):
             d["source"] = str(form.source)
         inv = await persist_invoice(p, c, u, db, commit=False)
         inv.billing = d
+        if source and sk=="proformas":
+            check(inv.grand_total==Decimal(sd["total"]), "Total changed. Check the tax settings.")
+            paid=Decimal(0)
+            for a in sd["advances"]:
+                await db.execute(text("""
+                    INSERT INTO settlements(id,company_id,invoice_id,kind,amount,method,reference,posted)
+                    VALUES (:id,:c,:i,'Payment',:amount,:method,:ref,:day)
+                """),dict(id=UUID(a["id"]),c=c,i=inv.id,amount=Decimal(a["amount"]),
+                          method=a["method"],ref=a["reference"],day=date.fromisoformat(a["posted"])))
+                paid+=Decimal(a["amount"])
+            if paid:
+                inv.payment_status="paid" if paid==inv.grand_total else "partial"
+            if sd["quote_id"]:
+                qid=UUID(sd["quote_id"])
+                qr=await read(db,c,qid,"quotes")
+                await write(db,c,u,"quotes",{**qr["data"],"invoice_id":str(inv.id)},"Invoiced",qid,"converted")
         if source:
             await write(
                 db,
@@ -494,12 +547,18 @@ async def document(form: Document, c=CID, u=USER, db=DB):
             )
         except GSTCalculationError as e:
             raise HTTPException(422, str(e))
+        if k=="proformas":
+            check(calc.grand_total>0,"Proforma amount must be positive")
+            extra.update(cgst=str(calc.total_cgst),sgst=str(calc.total_sgst),igst=str(calc.total_igst),
+                         rounding=str(calc.round_off), amounts=[str(x.taxable_value) for x in calc.line_results],
+                         requested=str(books.money(calc.grand_total*form.advance_percent/100)))
         i = await write(
             db,
             c,
             u,
             k,
             dict(
+                **extra,
                 invoice=p.model_dump(mode="json"),
                 details=d,
                 total=str(calc.grand_total),
@@ -508,11 +567,14 @@ async def document(form: Document, c=CID, u=USER, db=DB):
             "Draft",
             form.id,
         )
+        if quote and not form.id:
+            await write(db,c,u,"quotes",{**q,"proforma_id":str(i)},"Accepted",quote["id"],"proforma linked")
     await db.commit()
     return {"id": i}
 
 
 transitions = {
+    "proformas": {"Draft":["Sent"]},
     "quotes": {"Draft": ["Sent"], "Sent": ["Accepted", "Declined", "Expired"]},
     "orders": {"Draft": ["Ordered"], "Ordered": ["Received"]},
     "challans": {"Draft": ["Dispatched"], "Dispatched": ["Delivered"]},
@@ -954,3 +1016,59 @@ async def mail_quote(i: UUID, c=CID, u=USER, db=DB):
     await write(db, c, u, "quotes", q["data"], "Sent", i, "emailed")
     await db.commit()
     return {"ok": True}
+
+
+class Advance(BaseModel):
+    amount: Decimal = Field(gt=0, max_digits=14, decimal_places=2)
+    posted: date
+    method: Literal["UPI", "Bank transfer", "Cash", "Cheque", "Credit card", "Debit card"]
+    reference: str = Field(min_length=1, max_length=150)
+
+
+@router.post("/proformas/{i}/advance")
+async def proforma_advance(i: UUID, body: Advance, c=CID, u=USER, db=DB):
+    await books.guard(db, c, body.posted)
+    row = await read(db, c, i, "proformas")
+    check(row["state"] == "Sent", "Only sent, unconverted proformas accept advances", 409)
+    data = row["data"]
+    check(date.fromisoformat(data["invoice"]["invoice_date"]) <= body.posted <= date.today(),
+          "Use a date between the proforma date and today")
+    ref = body.reference.strip()
+    check(ref, "Enter a transaction or receipt reference")
+    entries = data["advances"]
+    check(not any(a["reference"].casefold() == ref.casefold() for a in entries),
+          "This advance reference was already recorded", 409)
+    received = sum(Decimal(a["amount"]) for a in entries)
+    check(received + body.amount <= Decimal(data["total"]), "Advance exceeds the remaining amount")
+    entries.append({**body.model_dump(mode="json"), "id": str(uuid4()), "reference": ref})
+    await write(db, c, u, "proformas", data, "Sent", i, "advance recorded")
+    await db.commit()
+    return {"received": str(received + body.amount)}
+
+
+@router.post("/proformas/{i}/send")
+async def email_proforma(i: UUID, c=CID, u=USER, db=DB):
+    await books.guard(db, c)
+    row = await read(db, c, i, "proformas")
+    check(row["state"] in ("Draft", "Sent"), "Already invoiced", 409)
+    data = row["data"]
+    details, doc = data["details"], data["invoice"]
+    contact = await read(db, c, UUID(details["contact"]), "customers")
+    recipient = contact["data"].get("email")
+    check(recipient, "Add an email address to this customer first")
+    company = await db.get(Company, c)
+    lines = [
+        company.legal_name, f"Proforma {data['number']} • {doc['invoice_date']}",
+        "Preliminary estimate. Not a tax invoice.", doc["party_name"],
+        "Valid until: " + (details["due"] or "Not specified"), "",
+    ]
+    for item, amount in zip(doc["line_items"], data["amounts"]):
+        lines.append(f"{item['description']} | {item['quantity']} x INR {item['rate']} | "
+                     f"Discount {item['discount_percent']}% | GST {item['gst_rate']}% | Taxable INR {amount}")
+    received = sum(Decimal(a["amount"]) for a in data["advances"])
+    lines.extend([f"{k.upper()}: INR {data[k]}" for k in ("taxable","cgst","sgst","igst","rounding","total")])
+    lines.extend([f"Requested advance: INR {data['requested']}", f"Received: INR {received}", details["terms"]])
+    await send_notice(recipient, "Proforma Invoice " + data["number"], "\n".join(lines))
+    await write(db,c,u,"proformas",data,"Sent",i,"emailed")
+    await db.commit()
+    return {"message": "Proforma emailed"}

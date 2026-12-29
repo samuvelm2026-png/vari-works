@@ -516,7 +516,7 @@ export default function Records({ b, k }) {
     [edit, setEdit] = useState(
       location.search.includes("new=1") && !docs.includes(k) ? {} : null,
     ),
-    [view, setView] = useState(null),
+    [view, setView] = useState(()=>k==="quotes"?new URLSearchParams(location.search).get("view"):null),
     [week, setWeek] = useState("");
   const item = b.find(view);
   function editor(r) {
@@ -530,8 +530,8 @@ export default function Records({ b, k }) {
     nav("/invoices/new", {
       state: {
         company: b.cid,
-        kind: mode === "convert" ? "issue" : k,
-        source: mode === "convert" ? r.id : null,
+        kind: mode === "proforma" ? "proformas" : mode === "convert" ? "issue" : k,
+        source: ["convert","proforma"].includes(mode) ? r.id : null,
         editId: mode === "edit" ? r.id : null,
         doc: d.invoice ? d : null,
         sourceKind: k,
@@ -797,6 +797,7 @@ export default function Records({ b, k }) {
               >
                 View
               </button>
+              {r.data.proforma_id && <Link to={"/proformas?id="+r.data.proforma_id}>View proforma</Link>}
               {r.data.invoice_id && (
                 <Link to={"/invoices/" + r.data.invoice_id}>Invoice</Link>
               )}
@@ -877,7 +878,9 @@ export default function Records({ b, k }) {
                       Mark {s}
                     </button>
                   ))}
-                  {(["Accepted", "Delivered", "Received"].includes(r.state) ||
+                  {k==="quotes" && r.state==="Accepted" && !r.data.proforma_id &&
+                    <button onClick={()=>launch(r,"proforma")}>Create proforma</button>}
+                  {!r.data.proforma_id && (["Accepted", "Delivered", "Received"].includes(r.state) ||
                     (k === "drafts" && r.state === "Draft") ||
                     (r.data.billable &&
                       ["Active", "Approved"].includes(r.state) &&

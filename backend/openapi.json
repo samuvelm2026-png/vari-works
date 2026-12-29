@@ -3690,6 +3690,45 @@
         }
       }
     },
+    "/api/v1/auth/verify-reset-code": {
+      "post": {
+        "tags": [
+          "accounts"
+        ],
+        "summary": "Verify Reset Code",
+        "operationId": "verify_reset_code_api_v1_auth_verify_reset_code_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerifyCode"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/auth/resend-verification": {
       "post": {
         "tags": [
@@ -4804,6 +4843,140 @@
         }
       }
     },
+    "/api/v1/business/proformas/{i}/advance": {
+      "post": {
+        "tags": [
+          "Business"
+        ],
+        "summary": "Proforma Advance",
+        "operationId": "proforma_advance_api_v1_business_proformas__i__advance_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "i",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "I"
+            }
+          },
+          {
+            "name": "X-Company-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Company-Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Advance"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/business/proformas/{i}/send": {
+      "post": {
+        "tags": [
+          "Business"
+        ],
+        "summary": "Email Proforma",
+        "operationId": "email_proforma_api_v1_business_proformas__i__send_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "i",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "I"
+            }
+          },
+          {
+            "name": "X-Company-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Company-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/books/inventory": {
       "get": {
         "tags": [
@@ -5714,45 +5887,6 @@
           }
         }
       }
-    },
-    "/api/v1/auth/verify-reset-code": {
-      "post": {
-        "tags": [
-          "accounts"
-        ],
-        "summary": "Verify Reset Code",
-        "operationId": "verify_reset_code_api_v1_auth_verify_reset_code_post",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/VerifyCode"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {}
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
     }
   },
   "components": {
@@ -5810,6 +5944,53 @@
           "email"
         ],
         "title": "Address"
+      },
+      "Advance": {
+        "properties": {
+          "amount": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Amount"
+          },
+          "posted": {
+            "type": "string",
+            "format": "date",
+            "title": "Posted"
+          },
+          "method": {
+            "type": "string",
+            "enum": [
+              "UPI",
+              "Bank transfer",
+              "Cash",
+              "Cheque",
+              "Credit card",
+              "Debit card"
+            ],
+            "title": "Method"
+          },
+          "reference": {
+            "type": "string",
+            "maxLength": 150,
+            "minLength": 1,
+            "title": "Reference"
+          }
+        },
+        "type": "object",
+        "required": [
+          "amount",
+          "posted",
+          "method",
+          "reference"
+        ],
+        "title": "Advance"
       },
       "Body_extract_bill_data_api_v1_ocr_extract_post": {
         "properties": {
@@ -6345,10 +6526,25 @@
       },
       "Document": {
         "properties": {
+          "advance_percent": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 100.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Advance Percent",
+            "default": "0"
+          },
           "kind": {
             "type": "string",
             "enum": [
               "drafts",
+              "proformas",
               "quotes",
               "orders",
               "challans",

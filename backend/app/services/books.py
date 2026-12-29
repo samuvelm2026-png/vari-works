@@ -184,7 +184,7 @@ GROUPS = {
         "Fixed assets",
         "Accumulated depreciation",
     ],
-    "Liability": ["Payables", "Output GST", "Card payable"],
+    "Liability": ["Customer advances", "Payables", "Output GST", "Card payable"],
     "Equity": ["Capital", "Opening equity"],
     "Income": ["Sales", "Sales credits", "Rounding"],
     "Expense": [
@@ -275,6 +275,7 @@ async def ledger(db, c, events):
         if e.get("reason") == "Sale":
             costs[e["invoice"]] = costs.get(e["invoice"], 0) - D(e["value"])
     sales = {}
+    invoice_dates = {}
     for i in await rows(
         db,
         c,
@@ -282,6 +283,7 @@ async def ledger(db, c, events):
     ):
         key = str(i.id)
         sale = sales[key] = i.direction == "SALES"
+        invoice_dates[key] = i.invoice_date
         tax = i.cgst_amount + i.sgst_amount + i.igst_amount
         base = i.taxable_value
         tracked = capitalized.get(key, 0)
@@ -309,8 +311,19 @@ async def ledger(db, c, events):
             costs.get(key, 0),
             "Sale cost",
         )
+    # Recognize the receipt once, then clear the liability on the invoice date.
+    advances = set()
+    for pi in await rows(db, c, "SELECT data FROM business_records WHERE company_id=:c AND kind='proformas'"):
+        for a in pi.data["advances"]:
+            advances.add(a["id"])
+            pair(a["posted"], a["id"], a["reference"],
+                 "Cash" if a["method"]=="Cash" else "Bank", "Customer advances", a["amount"], "Advance")
     for s in await rows(db, c, "SELECT * FROM settlements WHERE company_id=:c"):
         if str(s.invoice_id) not in sales:
+            continue
+        if str(s.id) in advances:
+            day = invoice_dates[str(s.invoice_id)]
+            pair(day, "apply-"+str(s.id), s.reference, "Customer advances", "Receivables", s.amount, "Advance applied")
             continue
         sale = sales[str(s.invoice_id)]
         account = "Cash" if s.method == "Cash" else "Bank"

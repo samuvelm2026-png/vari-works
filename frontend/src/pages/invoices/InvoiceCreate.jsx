@@ -87,9 +87,11 @@ function InvoiceEditor({ activeCompany }) {
     issue: "invoice",
     drafts: "draft",
     quotes: "quote",
+    proformas: "proforma invoice",
     orders: "purchase order",
     challans: "delivery challan",
   }[kind];
+  const [percent,setPercent] = useState(prefill.doc?.advance_percent ?? 0);
   const converting = !!prefill.source && prefill.sourceKind !== "drafts";
   const dueFrom = (day) =>
     day && r.terms != null
@@ -309,6 +311,7 @@ function InvoiceEditor({ activeCompany }) {
         e.nativeEvent.submitter?.value === "draft" ? "drafts" : kind;
       const result = await api.post("/business/documents", {
         kind: target,
+        advance_percent: target==="proformas" ? percent || 0 : undefined,
         invoice: payload,
         id: prefill.editId,
         source: prefill.source,
@@ -332,7 +335,7 @@ function InvoiceEditor({ activeCompany }) {
           ? "/invoices/" + result.id
           : target === "drafts"
             ? "/invoices?tab=drafts"
-            : "/" + target,
+            : target==="proformas" ? "/proformas?id="+result.id : "/" + target,
         {
           replace: true,
         },
@@ -378,7 +381,7 @@ function InvoiceEditor({ activeCompany }) {
         className="invoice-editor card"
         onSubmit={handleSubmit}
       >
-        {["quotes", "orders", "challans"].includes(kind) && (
+        {["quotes", "orders", "challans", "proformas"].includes(kind) && (
           <p className="mb-3 text-sm">
             Choose a saved {kind === "orders" ? "vendor" : "customer"} to link
             this {label}.{" "}
@@ -387,6 +390,7 @@ function InvoiceEditor({ activeCompany }) {
               : ""}
           </p>
         )}
+        {prefill.sourceKind==="proformas" && kind==="issue" && <p className="mb-3">Review the tax invoice for {prefill.doc.number}. Recorded advances will be applied when you save.</p>}
         <ErrorBanner message={error || b.error} />
         <div className="vw-form mb-4">
           <label>
@@ -407,7 +411,7 @@ function InvoiceEditor({ activeCompany }) {
             </select>
           </label>
           <label>
-            {kind === "quotes" ? "Valid until" : "Due date"}
+            {["quotes","proformas"].includes(kind) ? "Valid until" : "Due date"}
             <input
               className="input"
               type="date"
@@ -423,6 +427,9 @@ function InvoiceEditor({ activeCompany }) {
               onChange={(e) => ref(e.target.value)}
             />
           </label>
+          {kind==="proformas" && <label>Requested advance (%)
+            <input className="input" type="number" min="0" max="100" step="0.01" value={percent} onChange={e=>setPercent(e.target.value)}/>
+          </label>}
           {kind === "issue" && b.find(contact)?.data.portal && (
             <label>
               <input
@@ -828,7 +835,7 @@ function InvoiceEditor({ activeCompany }) {
           {[
             ["Taxable value", totals.taxable, "payments"],
             ["GST", totals.tax, "percent"],
-            ["Invoice total", totals.total, "invoices"],
+            [kind==="proformas" ? "Estimated total" : "Invoice total", kind==="proformas" ? Math.round(totals.total) : totals.total, "invoices"],
           ].map(([label, value, icon]) => (
             <div key={label}>
               <Icon name={icon} />

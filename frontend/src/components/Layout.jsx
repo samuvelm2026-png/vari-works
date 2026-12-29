@@ -129,7 +129,7 @@ function usePageTitle(companyId) {
   let title = NAV_ITEMS.find(i => i.to === "/" + sectionKey)?.label || "Dashboard";
   if (first === "settings") title = "Settings";
   if (creating) {
-    const document = {quotes:"quote",orders:"purchase order",challans:"delivery challan",drafts:"draft"}[kind] || "invoice";
+    const document = {proformas:"proforma invoice",quotes:"quote",orders:"purchase order",challans:"delivery challan",drafts:"draft"}[kind] || "invoice";
     title = (state?.editId ? "Edit " : "New ") + document;
   } else if (first === "invoices") {
     if (second) title = "Invoice details";
@@ -388,6 +388,7 @@ export default function Layout() {
                           sidebarKey === item.icon ||
                           (isActive &&
                             sectionKey !== "quotes" &&
+                            sectionKey !== "proformas" &&
                             sectionKey !== "drafts" &&
                             sectionKey !== "orders" &&
                             sectionKey !== "challans")
@@ -402,6 +403,7 @@ export default function Layout() {
                             (isActive &&
                               ![
                                 "quotes",
+                                "proformas",
                                 "orders",
                                 "drafts",
                                 "challans",

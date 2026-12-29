@@ -1,3 +1,4 @@
+import Proformas from "./Proformas";
 import Pay from "./Pay";
 import { useAuth } from "../context/AuthContext";
 import Skeleton from "../components/ui/Skeleton";
@@ -793,6 +794,7 @@ function Workspace({ k }) {
     );
   if (!b.ready)
     return b.error ? <div className="vw-panel">{b.error}</div> : <Skeleton />;
+  if(k==="proformas") return <Proformas key={b.cid} b={b} />;
   return k === "messages" ? (
     <>
       <Alert text={b.error} />
