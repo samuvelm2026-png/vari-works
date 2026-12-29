@@ -95,11 +95,6 @@ export default function CompanyList() {
       <PageHeader
         title="Companies"
         subtitle="Manage the businesses you file GST returns for."
-        action={
-          <button className="btn-primary" onClick={startCreate}>
-            + Add company
-          </button>
-        }
       />
 
       {showForm && (
@@ -184,7 +179,10 @@ export default function CompanyList() {
       <Card className="company-directory">
         <div className="directory-toolbar">
           <div><h2>Company directory</h2><p>Select a company to work on its invoices and GST returns.</p></div>
-          <SearchField label="Search companies" placeholder="Company name or GSTIN" value={query} onChange={setQuery}/>
+          <div className="company-actions">
+            <SearchField label="Search companies" placeholder="Company name or GSTIN" value={query} onChange={setQuery}/>
+            <button className="btn-primary" onClick={startCreate}>+ Add company</button>
+          </div>
         </div>
         <ErrorBanner message={statusError}/>
         {loading ? (

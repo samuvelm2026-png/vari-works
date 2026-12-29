@@ -1,3 +1,4 @@
+import { plainAmount } from "../../business/amount";
 import Exports from "../../business/Exports";
 import { Grid } from "../../business/shared";
 import FilePicker from "../../components/ui/FilePicker";
@@ -179,7 +180,7 @@ export default function ITCReconciliation() {
                 Total ITC claimed locally
               </p>
               <p className="text-xl font-bold text-slate-900">
-                ₹{Number(data.total_itc_claimed_locally).toFixed(2)}
+                ₹{plainAmount(data.total_itc_claimed_locally)}
               </p>
             </Card>
             <Card>
@@ -187,7 +188,7 @@ export default function ITCReconciliation() {
                 Total output tax
               </p>
               <p className="text-xl font-bold text-slate-900">
-                ₹{Number(data.total_output_tax).toFixed(2)}
+                ₹{plainAmount(data.total_output_tax)}
               </p>
             </Card>
             <Card>

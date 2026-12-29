@@ -1,3 +1,4 @@
+import { money } from "../../business/amount";
 import { api } from "../../api/client";
 import { useBook, errorText, today } from "../../business/shared";
 import Icon from "../../components/ui/icons";
@@ -45,10 +46,6 @@ function calcLine(li) {
   return { taxable, tax, total: taxable + tax };
 }
 
-const money = new Intl.NumberFormat("en-IN", {
-  style: "currency",
-  currency: "INR",
-});
 const itemFields = [
   ["description", "Description"],
   ["hsn_sac", "HSN/SAC"],
@@ -712,7 +709,7 @@ function InvoiceEditor({ activeCompany }) {
                       </td>
                     ))}
                     <td className="text-right font-semibold">
-                      {money.format(calcLine(li).taxable)}
+                      {money(calcLine(li).taxable)}
                     </td>
                     <td>
                       <button
@@ -771,7 +768,7 @@ function InvoiceEditor({ activeCompany }) {
           <option value="">+ Insert saved item or service</option>
           {b.list("items").map((x) => (
             <option key={x.id} value={x.id}>
-              {x.data.name} · ₹{x.data.rate}
+              {x.data.name} · {money(x.data.rate)}
             </option>
           ))}
         </select>
@@ -837,7 +834,7 @@ function InvoiceEditor({ activeCompany }) {
               <Icon name={icon} />
               <span>
                 {label}
-                <strong>{money.format(value)}</strong>
+                <strong>{money(value)}</strong>
               </span>
             </div>
           ))}

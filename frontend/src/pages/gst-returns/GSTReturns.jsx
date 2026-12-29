@@ -1,3 +1,4 @@
+import { plainAmount } from "../../business/amount";
 import { useState } from 'react'
 import { useCompany } from '../../context/CompanyContext'
 import { gstReturnsApi } from '../../api/modules'
@@ -99,7 +100,7 @@ export default function GSTReturns() {
             )}
           </div>
           <div className="vw-links"><button onClick={()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.download=data.return_type+'-summary.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000)}}>Download summary JSON</button></div><p className="text-sm mb-4">For review only. Commercial credits and refunds do not adjust GST figures. Reconcile them before filing.</p>{data.registers ? <div><p className="mb-3 text-sm">{data.review}</p>
-            {data.registers.map(r=><p key={r.direction} className="border-t py-2 text-sm capitalize">{r.direction} · {r.invoice_count} invoices · Taxable ₹{r.taxable_value} · Gross ₹{r.gross_value}</p>)}
+            {data.registers.map(r=><p key={r.direction} className="border-t py-2 text-sm capitalize">{r.direction} · {r.invoice_count} invoices · Taxable ₹{plainAmount(r.taxable_value)} · Gross ₹{plainAmount(r.gross_value)}</p>)}
             {!data.registers.length && <p>No active invoices for this financial year.</p>}</div> : <pre className="bg-slate-50 rounded-lg p-4 text-xs overflow-x-auto text-slate-700">{JSON.stringify(data, null, 2)}</pre>}
         </Card>
       )}

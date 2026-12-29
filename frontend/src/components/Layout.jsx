@@ -448,8 +448,7 @@ export default function Layout() {
             </button>
           )}
           <h1 className="vw-page-name" title={title}>{title}</h1>
-          <div className="ml-auto flex min-w-0 items-center gap-2">
-            <Jump
+          <Jump
               expand={(name) => {
                 setExpanded(name);
                 if (!desktop) setNavOpen(true);
@@ -461,6 +460,7 @@ export default function Layout() {
               groups={NAV_SECTIONS}
               admin={user?.is_admin}
             />
+          <div className="vw-actions flex items-center gap-2">
             <AccountMenu
               workspace={workspace}
               onLogout={handleLogout}

@@ -1,3 +1,4 @@
+import { plainAmount } from "../../business/amount";
 import { useState } from 'react'
 import { useCompany } from '../../context/CompanyContext'
 import { paymentsApi } from '../../api/modules'
@@ -69,15 +70,15 @@ export default function Payments() {
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-4">
             <div>
               <p className="text-xs font-semibold uppercase text-slate-500 mb-1">Output liability</p>
-              <p className="text-lg font-bold text-slate-900">₹{Number(liability.output_liability).toFixed(2)}</p>
+              <p className="text-lg font-bold text-slate-900">₹{plainAmount(liability.output_liability)}</p>
             </div>
             <div>
               <p className="text-xs font-semibold uppercase text-slate-500 mb-1">ITC offset</p>
-              <p className="text-lg font-bold text-slate-900">₹{Number(liability.itc_offset).toFixed(2)}</p>
+              <p className="text-lg font-bold text-slate-900">₹{plainAmount(liability.itc_offset)}</p>
             </div>
             <div>
               <p className="text-xs font-semibold uppercase text-slate-500 mb-1">Estimated liability before verified credits</p>
-              <p className="text-lg font-bold text-ink">₹{Number(liability.net_cash_payable).toFixed(2)}</p>
+              <p className="text-lg font-bold text-ink">₹{plainAmount(liability.net_cash_payable)}</p>
             </div>
           </div>
           {!challan && (
@@ -98,7 +99,7 @@ export default function Payments() {
             </div>
             <div>
               <p className="text-xs font-semibold uppercase text-slate-500 mb-1">Draft estimated liability</p>
-              <p className="font-semibold text-slate-800">₹{Number(challan.net_cash_payable).toFixed(2)}</p>
+              <p className="font-semibold text-slate-800">₹{plainAmount(challan.net_cash_payable)}</p>
             </div>
             <div>
               <p className="text-xs font-semibold uppercase text-slate-500 mb-1">CPIN</p>

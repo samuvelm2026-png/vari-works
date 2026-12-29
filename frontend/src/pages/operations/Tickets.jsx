@@ -1,3 +1,4 @@
+import { plainAmount } from "../../business/amount";
 import { useState } from 'react'
 import { api } from '../../api/client'
 import { Card, ErrorBanner } from '../../components/ui/Primitives'
@@ -44,7 +45,7 @@ function TicketEditor({ ticket: t, agents, act }) {
       {shared && (
         <p className="my-3 text-sm">
           {shared.invoice_number} · {shared.invoice_date} · ₹
-          {shared.grand_total} · {shared.status}
+          {plainAmount(shared.grand_total)} · {shared.status}
         </p>
       )}
       <form

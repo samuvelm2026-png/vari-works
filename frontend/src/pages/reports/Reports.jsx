@@ -1,3 +1,4 @@
+import { plainAmount } from "../../business/amount";
 import Skeleton from "../../components/ui/Skeleton";
 import { useEffect, useState } from 'react'
 import { useCompany } from '../../context/CompanyContext'
@@ -61,15 +62,15 @@ export default function Reports() {
               </Card>
               <Card>
                 <p className="text-xs font-semibold uppercase text-slate-500 mb-1">CGST</p>
-                <p className="text-xl font-bold text-slate-900">₹{Number(summary.tax_distribution.cgst).toFixed(2)}</p>
+                <p className="text-xl font-bold text-slate-900">₹{plainAmount(summary.tax_distribution.cgst)}</p>
               </Card>
               <Card>
                 <p className="text-xs font-semibold uppercase text-slate-500 mb-1">SGST</p>
-                <p className="text-xl font-bold text-slate-900">₹{Number(summary.tax_distribution.sgst).toFixed(2)}</p>
+                <p className="text-xl font-bold text-slate-900">₹{plainAmount(summary.tax_distribution.sgst)}</p>
               </Card>
               <Card>
                 <p className="text-xs font-semibold uppercase text-slate-500 mb-1">IGST</p>
-                <p className="text-xl font-bold text-slate-900">₹{Number(summary.tax_distribution.igst).toFixed(2)}</p>
+                <p className="text-xl font-bold text-slate-900">₹{plainAmount(summary.tax_distribution.igst)}</p>
               </Card>
             </div>
 

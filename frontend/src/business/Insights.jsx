@@ -19,21 +19,19 @@ export default function Insights() {
   if (!b.ready) return <p>{b.error || "Loading reports…"}</p>;
   const tab = tabs.includes(params.get("tab")) ? params.get("tab") : tabs[0];
   return (
-    <div>
-      <div className="vw-bar">
-        <h1>Business insights</h1>
-        <Link to="/financials">Financial statements →</Link>
-      </div>
-      <nav className="vw-links">
+    <div className="insights">
+      <h1 className="sr-only print:not-sr-only">Business insights</h1>
+      <nav className="vw-links report-tabs" aria-label="Business reports">
         {tabs.map((x) => (
           <Link
             key={x}
-            style={{ textDecoration: tab === x ? "underline" : "none" }}
+            aria-current={tab === x ? "page" : undefined}
             to={"/insights?tab=" + encodeURIComponent(x)}
           >
             {x}
           </Link>
         ))}
+        <Link className="statements" to="/financials">Financial statements →</Link>
       </nav>
       <Report key={b.cid + params.toString()} b={b} tab={tab} params={params} />
     </div>
@@ -298,7 +296,6 @@ function Report({ b, tab, params }) {
             </label>
           ) : null;
         })}
-      </div>
       <button
         className="btn-secondary"
         onClick={() => {
@@ -312,6 +309,7 @@ function Report({ b, tab, params }) {
       >
         Clear filters
       </button>
+      </div>
       {!valid ? (
         <Alert text="End date must follow the start date." />
       ) : (

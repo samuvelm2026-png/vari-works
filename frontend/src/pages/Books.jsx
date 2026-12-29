@@ -124,32 +124,23 @@ function Inventory({ b, d, post }) {
     .list("items")
     .filter((i) => i.data.type === "Goods")
     .map((i) => [i.id, i.data.name + " · " + i.data.sku]);
-  const status = (l) =>
-    l.expiry && l.expiry < today()
-      ? "Expired"
-      : Number(l.qty) <= Number(l.minimum)
-        ? "Reorder"
-        : l.expiry &&
-            Date.parse(l.expiry) - Date.parse(today()) <= 30 * 86400000
-          ? "Expires soon"
-          : "In stock";
   return (
     <>
       <Metrics
         values={[
           [
             "Stock value",
-            cash(list.reduce((a, l) => a + Number(l.value), 0)),
+            cash(d.stock_value),
             "/inventory",
           ],
           [
             "At reorder level",
-            list.filter((l) => +l.qty <= +l.minimum).length,
+            d.reorder_count,
             "/inventory",
           ],
           [
             "Expired batches",
-            list.filter((l) => l.expiry && l.expiry < today()).length,
+            d.expired_count,
             "/inventory",
           ],
         ]}
@@ -189,7 +180,7 @@ function Inventory({ b, d, post }) {
             l.qty + " " + l.unit,
             l.minimum,
             cash(l.value),
-            status(l),
+            l.status,
             <button
               onClick={() =>
                 api
@@ -684,7 +675,7 @@ function Reports({ d, start, end, apply }) {
 export default function Books({ page }) {
   const b = useBook();
   return b.cid ? (
-    <Workspace key={b.cid} page={page} b={b} />
+    <Workspace key={b.cid + ":" + page} page={page} b={b} />
   ) : (
     <Link to="/companies">Choose a company</Link>
   );
@@ -702,7 +693,7 @@ function Workspace({ page, b }) {
     error("");
     api
       .get(
-        "/books?end=" +
+        page === "inventory" ? "/books/inventory" : "/books?end=" +
           period.end +
           (period.start ? "&start=" + period.start : ""),
       )
@@ -715,7 +706,7 @@ function Workspace({ page, b }) {
     return () => {
       live = false;
     };
-  }, [period, version]);
+  }, [page, period, version]);
   async function post(path, body, cb) {
     if (busy) return;
     lock(true);

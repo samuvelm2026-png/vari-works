@@ -1,3 +1,4 @@
+import { plainAmount } from "../../business/amount";
 import Skeleton from "../../components/ui/Skeleton";
 import { useEffect, useState } from 'react'
 import { useCompany } from '../../context/CompanyContext'
@@ -78,7 +79,7 @@ export default function ComplianceCalendar() {
         </div>
         {lateFee && (
           <p className="text-sm text-slate-600 mt-4">
-            Estimated late fee: <span className="font-bold text-slate-900">₹{lateFee.estimated_late_fee}</span> — {lateFee.note}
+            Estimated late fee: <span className="font-bold text-slate-900">₹{plainAmount(lateFee.estimated_late_fee)}</span> — {lateFee.note}
           </p>
         )}
       </Card>

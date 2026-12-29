@@ -27,3 +27,5 @@ ReactDOM.createRoot(document.getElementById('root')).render(
 )
 import './compact.css'
 import './workspace.css'
+
+import './workspace-theme.css'

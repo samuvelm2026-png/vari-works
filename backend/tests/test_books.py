@@ -59,6 +59,13 @@ def test_books():
         call("/books/lots", lot, True)
         other = call("/books/lots", dict(lot, warehouse="East", qty=0))["id"]
 
+        snapshot = call("/books/inventory")
+        assert snapshot["stock_value"] == "400.00"
+        assert snapshot["reorder_count"] == 1
+        assert [l["status"] for l in snapshot["lots"]] == ["In stock", "Reorder"]
+        assert snapshot["moves"][0]["lot"] == key
+        assert "bank" not in snapshot
+
         def post(q, side="sales", fail=False):
             line = dict(
                 description="Pen",

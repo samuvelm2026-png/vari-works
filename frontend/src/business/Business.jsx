@@ -355,15 +355,10 @@ function Reports({ b, k }) {
   };
   return (
     <>
-      <div className="vw-bar">
-        <h1>{names[k]}</h1>
-        <Link className="btn-primary" to="/invoices/new">
-          New invoice
-        </Link>
-      </div>
+      <h1>{names[k]}</h1>
       <Summary b={b} full />
-      <div className="vw-panel">
-        <div className="vw-bar">
+      <div className="vw-panel list-panel">
+        <div className="vw-bar list-toolbar ledger-toolbar">
           <Finder value={q} set={search} />
           <select
             className="input"
@@ -384,12 +379,11 @@ function Reports({ b, k }) {
             value={month}
             onChange={(e) => period(e.target.value)}
           />
-          <button
-            className="btn-secondary"
-            onClick={() => csv(k, [head, ...rows])}
-          >
-            Export CSV
-          </button>
+          <div className="list-buttons">
+            {k === "collections" && <Link className="btn-primary" to="/invoices/new">New invoice</Link>}
+            <button className="btn-secondary" onClick={() => csv(k, [head, ...rows])}>Export CSV</button>
+            {k === "analytics" && <Link className="btn-primary" to="/invoices/new">New invoice</Link>}
+          </div>
         </div>
         <Grid
           labels={[...head, "Payment"]}

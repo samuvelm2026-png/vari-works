@@ -1,3 +1,4 @@
+import { money } from "./amount";
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { api } from "../api/client";
@@ -70,11 +71,7 @@ export const names = Object.fromEntries(
 );
 names.drafts = "Drafts";
 export const today = () => new Date().toLocaleDateString("sv-SE");
-export const money = (n) =>
-  Number(n || 0).toLocaleString("en-IN", {
-    style: "currency",
-    currency: "INR",
-  });
+export { money };
 export const sum = (arr, f) => arr.reduce((a, r) => a + Number(f(r) || 0), 0);
 export function csv(name, rows) {
   const field = (v) => {

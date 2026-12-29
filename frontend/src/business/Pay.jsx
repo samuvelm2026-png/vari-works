@@ -1,3 +1,4 @@
+import { plainAmount } from "./amount";
 import { useEffect, useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import { money } from "./shared";
@@ -46,7 +47,7 @@ function Options({invoice:i,company,brand,staff=false,book,onAmount,payAmount}) 
   const buying=i.direction==="purchase"
   const [supplier,setSupplier]=useState("")
   const [verified,verify]=useState(false)
-  const [typed,setAmount]=useState(Number(i.open).toFixed(2))
+  const [typed,setAmount]=useState(plainAmount(i.open))
   const amount=payAmount??typed
   const [msg,say]=useState("")
   const [ref]=useState(()=> "VW"+Array.from(crypto.getRandomValues(new Uint8Array(10)),v=>v.toString(16).padStart(2,"0")).join(""))

@@ -13,7 +13,6 @@ import {
   Files,
   Landmark,
   Percent,
-  ArrowUpRight,
   ArrowRight,
 } from "lucide-react";
 import { Preferences } from "../components/WorkspaceTools";
@@ -92,11 +91,10 @@ function Overview({ b, summary }) {
     <section className="dash-kpis" aria-label="Company totals">
       {cards.map(([label, value, Glyph, path]) => (
         <Link key={label} to={path} title={label + " · " + value}>
-          <div>
-            <Glyph size={18} />
-            <ArrowUpRight size={15} />
+          <div className="metric-heading">
+            <span>{label}</span>
+            <Glyph size={16} aria-hidden="true" />
           </div>
-          <span>{label}</span>
           <strong
             style={{ fontSize: value.length > 10 ? "0.93rem" : undefined }}
           >

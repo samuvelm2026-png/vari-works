@@ -11,6 +11,7 @@ from openpyxl import load_workbook
 from app.api.v1.business import DB, CID, USER, query, check, read, audit
 from app.services.books import (
     guard,
+    inventory_snapshot,
     emit,
     history,
     lots,
@@ -59,6 +60,47 @@ async def done(db, c, u, key, kind, **info):
     await audit(db, c, u, "books", key, kind, info)
     await db.commit()
     return dict(id=key, **info)
+
+
+class InventoryLot(BaseModel):
+    id: UUID
+    item: UUID
+    name: str
+    sku: str | None = None
+    unit: str
+    warehouse: str
+    batch: str
+    expiry: date | None = None
+    minimum: D
+    qty: D
+    value: D
+    status: Literal["Expired", "Reorder", "Expires soon", "In stock"]
+
+
+class StockEntry(BaseModel):
+    day: date
+    lot: UUID
+    reason: str
+    qty: D
+    value: D
+    reference: str | None = None
+
+
+class InventoryView(BaseModel):
+    lots: list[InventoryLot]
+    moves: list[StockEntry]
+    closed: date | None
+    stock_value: D
+    reorder_count: int
+    expired_count: int
+
+
+@router.get("/inventory", response_model=InventoryView)
+async def inventory(c=CID, db=DB):
+    """Current stock, movement history and period lock for the active company."""
+    from datetime import timezone, timedelta
+    today = datetime.now(timezone(timedelta(hours=5, minutes=30))).date()
+    return inventory_snapshot(await history(db, c, inventory=True), today)
 
 
 @router.get("/stock")

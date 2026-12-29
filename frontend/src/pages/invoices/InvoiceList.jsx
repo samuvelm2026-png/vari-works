@@ -1,3 +1,4 @@
+import { money } from "../../business/amount";
 import Business from "../../business/Business";
 import Skeleton from "../../components/ui/Skeleton";
 import { csv } from "../../business/shared";
@@ -227,11 +228,7 @@ export default function InvoiceList() {
                       {inv.direction}
                     </td>
                     <td data-title="Amount" className="px-5 py-3 font-semibold">
-                      ₹
-                      {Number(inv.grand_total).toLocaleString("en-IN", {
-                        minimumFractionDigits: 2,
-                        maximumFractionDigits: 2,
-                      })}
+                      {money(inv.grand_total)}
                     </td>
                     <td data-title="Status" className="px-5 py-3">
                       <Badge tone={STATUS_TONE[inv.status] || "slate"}>

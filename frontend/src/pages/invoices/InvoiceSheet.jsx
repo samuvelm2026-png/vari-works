@@ -1,13 +1,7 @@
+import { money } from "../../business/amount";
 import { QRCodeSVG } from "qrcode.react";
 import { paymentRequest } from "../../business/paymentLinks";
 import logo from "../../assets/logo.png";
-
-const money = (value) =>
-  "₹" +
-  Number(value ?? 0).toLocaleString("en-IN", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  });
 
 export default function InvoiceSheet({ invoice, company, brand }) {
   const sales = invoice.direction === "sales";

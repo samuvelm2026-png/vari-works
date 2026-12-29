@@ -592,10 +592,31 @@ export default function Records({ b, k }) {
       r.state + (d.billable ? " · Billable" : ""),
     ];
   });
+  const createAction = b.write && (
+            <button
+              className="btn-primary"
+              onClick={() =>
+                docs.includes(k)
+                  ? launch()
+                  : editor(k === "branding" ? b.list(k)[0] || {} : {})
+              }
+            >
+              <Plus size={17} />
+              {k === "branding" && b.list(k).length ? "Edit" : "New"}{" "}
+              {singular[k]}
+            </button>
+          );
+  const inlineActions = !["customers", "drafts"].includes(k);
   return (
     <>
+      {inlineActions ? <h1>{names[k]}</h1> : (
       <div className="vw-bar">
         <h1>{names[k]}</h1>
+        {k === "customers" && (
+          <Link className="btn-secondary sm:mr-auto" to="/insights?tab=Customers">
+            View customer report →
+          </Link>
+        )}
         <div className="flex gap-2 flex-wrap">
           {k === "customers" && (
             <>
@@ -635,30 +656,9 @@ export default function Records({ b, k }) {
               )}
             </>
           )}
-          {b.write && (
-            <button
-              className="btn-primary"
-              onClick={() =>
-                docs.includes(k)
-                  ? launch()
-                  : editor(k === "branding" ? b.list(k)[0] || {} : {})
-              }
-            >
-              <Plus size={17} />
-              {k === "branding" && b.list(k).length ? "Edit" : "New"}{" "}
-              {singular[k]}
-            </button>
-          )}
+          {createAction}
         </div>
       </div>
-      {k === "projects" && <Tasks key={b.cid} b={b} />}
-      {["customers", "vendors", "quotes"].includes(k) && (
-        <Link
-          className="btn-secondary"
-          to={"/insights?tab=" + k[0].toUpperCase() + k.slice(1)}
-        >
-          View {k} report →
-        </Link>
       )}
       {edit && b.write ? (
         <Editor
@@ -725,9 +725,16 @@ export default function Records({ b, k }) {
           </strong>
         </div>
       )}
-      <div className="vw-panel">
-        <div className="vw-bar">
+      <div className={inlineActions ? "vw-panel list-panel" : "vw-panel"}>
+        <div className={inlineActions ? "vw-bar list-toolbar" : "vw-bar"}>
           <Finder value={q} set={search} />
+          {["vendors","quotes"].includes(k) && (
+            <Link className="btn-secondary" to={"/insights?tab=" + k[0].toUpperCase() + k.slice(1)}>
+              View {k} report →
+            </Link>
+          )}
+          <div className="list-buttons">
+          {k === "recurring" && createAction}
           <button
             className="btn-secondary"
             onClick={() =>
@@ -757,6 +764,8 @@ export default function Records({ b, k }) {
           >
             {k === "customers" ? "Export filtered CSV" : "Export CSV"}
           </button>
+          {inlineActions && k !== "recurring" && createAction}
+          </div>
         </div>
         <Grid
           labels={[
@@ -883,6 +892,7 @@ export default function Records({ b, k }) {
           ])}
         />
       </div>
+      {k === "projects" && <Tasks key={b.cid} b={b} />}
     </>
   );
 }

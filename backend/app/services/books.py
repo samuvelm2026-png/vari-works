@@ -52,14 +52,14 @@ async def emit(db, c, day, kind, **data):
     return str(i)
 
 
-async def history(db, c, stock=False):
+async def history(db, c, stock=False, *, inventory=False):
     return [
         dict(r["data"], day=str(r["day"]), id=str(r["id"]), kind=r["kind"])
         for r in await rows(
             db,
             c,
             "SELECT * FROM book_events WHERE company_id=:c "
-            + ("AND kind IN ('lot','move')" if stock else "")
+            + ("AND kind IN ('lot','move','close')" if inventory else "AND kind IN ('lot','move')" if stock else "")
             + " ORDER BY seq",
         )
     ]
@@ -395,3 +395,30 @@ def bankbook(entries):
         for e in entries
         if "Bank" in (e["dr"], e["cr"])
     }
+
+
+def inventory_snapshot(events, today):
+    batches = list(lots(events).values())
+    reorder = expired = 0
+    total = D("0.00")
+    for batch in batches:
+        total += batch["value"]
+        low = batch["qty"] <= D(batch["minimum"])
+        days = (date.fromisoformat(batch["expiry"]) - today).days if batch["expiry"] else None
+        past = days is not None and days < 0
+        reorder += low
+        expired += past
+        if past:
+            batch["status"] = "Expired"
+        elif low:
+            batch["status"] = "Reorder"
+        elif days is not None and days <= 30:
+            batch["status"] = "Expires soon"
+        else:
+            batch["status"] = "In stock"
+    return dict(
+        lots=batches,
+        moves=[e for e in events if e["kind"] == "move"],
+        closed=max((e["day"] for e in events if e["kind"] == "close"), default=None),
+        stock_value=total, reorder_count=reorder, expired_count=expired,
+    )
