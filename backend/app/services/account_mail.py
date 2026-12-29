@@ -86,3 +86,15 @@ async def queue_link(db, user, purpose, background):
     )
     if issued:
         background.add_task(deliver, user.email, purpose, token)
+
+
+def deliver_code(email, code):
+    message = EmailMessage()
+    message["Subject"] = "Your VariWorks password reset code"
+    message["From"], message["To"] = settings.SMTP_FROM, email
+    message.set_content(
+        f"Enter this code on the VariWorks password reset page:\n\n{code}\n\n"
+        "It expires in 10 minutes. Only the latest code works. "
+        "Do not share it with anyone. If you did not request a reset, ignore this email."
+    )
+    return send_message(message)

@@ -1,244 +1,601 @@
 .vw-login {
-  --violet: #610d88;
-  --dark: #26052f;
-  --muted: #53495c;
-  min-height: 100dvh;
-  display: flex;
-  flex-direction: column;
-  color: var(--dark);
-  background:
-    radial-gradient(ellipse at 32% 80%, #f0dbff, transparent 56%),
-    linear-gradient(#fbf5ff, #f6edff);
-  font-size: clamp(14px, 1.24vw, 19px);
-  line-height: 1.4;
-}
-.vw-login header,
-.vw-login footer {
+  --dark: #22102f;
+  --muted: #61576c;
+  --purple: #6b198f;
+  --edge: #e8e1ee;
   background: #fff;
-  border-bottom: 1px solid #cfabdc;
+  color: var(--dark);
+  font-size: 15px;
+  line-height: 1.45;
+}
+.vw-login :is(section, #intro) {
+  scroll-margin-top: 80px;
+}
+.vl-wrap,
+.vl-bar {
+  width: min(85.2%, 1280px);
+  margin: auto;
+}
+.vw-login header {
+  position: sticky;
+  top: 0;
+  background: #fff;
+  border-bottom: 1px solid var(--edge);
+  z-index: 20;
+}
+.vw-login header:after {
+  content: "";
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  background: linear-gradient(90deg, #591186, #bd56fa);
+  transform-origin: left;
+  transform: scaleX(var(--progress, 0));
 }
 .vl-bar,
-.vw-login main {
-  width: min(94%, 1500px);
-  margin: auto;
-  display: flex;
-  align-items: center;
-}
-.vl-bar {
-  padding: clamp(10px, 1vw, 17px) 0;
-  justify-content: space-between;
-  font-weight: 530;
-}
-.vl-bar :is(a, button),
 .vl-bar nav,
-.vl-submit,
+.vl-brand,
+.vl-register,
+.vl-field,
 .vl-options,
 .vl-options label,
-.vl-field,
-.vl-item {
+.vl-submit,
+.vl-link,
+.vl-eye,
+.vl-pair,
+.vl-question button,
+.vl-cta .vl-wrap,
+.vl-cta :is(button, a),
+.vl-item,
+.vl-paid {
   display: flex;
   align-items: center;
-  gap: 0.45em;
+  gap: 10px;
+}
+.vl-bar,
+.vl-options,
+.vl-pair,
+.vl-question button,
+.vl-cta .vl-wrap,
+.vl-item {
+  justify-content: space-between;
+}
+.vl-bar {
+  min-height: 79px;
+  font-size: 14px;
+  font-weight: 540;
 }
 .vl-bar nav {
-  gap: 3vw;
-}
-.vl-bar svg,
-.vl-submit svg,
-.vl-field svg {
-  width: 1.2em;
-  height: 1.2em;
-  flex: none;
+  gap: clamp(18px, 2.6vw, 38px);
 }
 .vl-brand {
-  font-size: clamp(24px, 2.6vw, 42px);
-  letter-spacing: -0.045em;
-  font-weight: 820;
-  line-height: 1;
-}
-.vl-bar .vl-brand {
-  gap: 0.25em;
+  font-size: 26px;
+  letter-spacing: -1.2px;
+  font-weight: 800;
 }
 .vl-brand img {
-  width: 1.5em;
-  mix-blend-mode: multiply;
+  width: 46px;
+  border-radius: 11px;
 }
-.vl-register {
-  padding: 0.5em 1em;
-  border: 1.4px solid;
-  border-radius: 0.52em;
+.vl-register,
+.vl-submit,
+.vl-cta :is(button, a) {
+  background: #350b4e;
+  color: white;
+  padding: 0 19px;
+  min-height: 42px;
+  border-radius: 10px;
+  justify-content: center;
+  font-weight: 650;
 }
-.vl-bar .vl-menu {
+.vl-menu {
   display: none;
 }
-.vw-login :is(a, button):hover:not(:disabled) {
-  color: var(--violet);
-  text-decoration: underline;
-  text-underline-offset: 4px;
+.vw-login p {
+  color: var(--muted);
+  font-size: 18px;
+  line-height: 1.55;
 }
-.vw-login main {
+.vw-login #intro {
+  background:
+    radial-gradient(ellipse at 40% 65%, #f3e3ff, transparent 55%),
+    linear-gradient(120deg, #fcf9ff, #f3edff);
+  border-bottom: 1px solid var(--edge);
+  overflow: hidden;
+  position: relative;
+}
+.vw-login #intro:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(closest-side, #deb3ff75, transparent);
+  pointer-events: none;
+  animation: vlGlow 8s ease-in-out infinite alternate;
+}
+.vl-intro {
+  position: relative;
   display: grid;
-  grid-template-columns: 52% 45%;
-  gap: 3%;
-  padding: clamp(22px, 3vw, 55px) 0;
+  grid-template-columns: minmax(0, 1fr) min(43%, 474px);
+  gap: 5%;
+  align-items: center;
+  min-height: clamp(620px, 85svh, 780px);
+  padding-block: 40px;
 }
 .vl-hero {
-  padding-left: 2%;
   min-width: 0;
+  align-self: center;
+}
+.vl-eye {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1.65px;
+  text-transform: uppercase;
+  color: #712697;
 }
 .vl-hero h1 {
-  font-size: min(5.85vw, 93px);
-  letter-spacing: -0.058em;
-  line-height: 1.08;
-  font-weight: 820;
+  font-size: clamp(42px, 4.6vw, 70px);
+  line-height: 1.05;
+  letter-spacing: -0.056em;
+  margin: 19px 0 17px;
+  font-weight: 790;
 }
 .vl-hero h1 span {
-  color: #6609a1;
+  display: block;
+}
+.vl-hero h1 span + span,
+.vw-login em {
+  color: #7826af;
+  font-style: normal;
 }
 .vl-hero p {
-  font-size: min(1.82vw, 28px);
-  color: var(--muted);
-  letter-spacing: -0.022em;
-  margin: 0.58em 0 0 0.25em;
-  max-width: 25em;
-  line-height: 1.32;
+  max-width: 480px;
 }
-.vl-hero img {
-  width: 109%;
-  max-width: none;
-  margin: 0 0 -4% -8%;
+.vl-wallet {
+  position: relative;
+  margin: 10px 0 -32px -5%;
+  width: 106%;
+  pointer-events: none;
+}
+.vl-wallet img {
+  width: 100%;
+  mix-blend-mode: multiply;
   mask-image:
-    linear-gradient(transparent, #000 6%, #000 88%, transparent),
-    linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+    linear-gradient(to right, transparent, black 8%, black 92%, transparent),
+    linear-gradient(transparent, black 9%, black 90%, transparent);
   mask-composite: intersect;
+  animation: vlFloat 4s ease-in-out infinite;
+}
+.vl-wallet span {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  border: 2px solid #f6ddff;
+  background: linear-gradient(145deg, #feeaff, #b065d9);
+  color: white;
+  text-shadow: 1px 2px 1px #7a398b;
+  font-weight: 800;
+  border-radius: 50%;
+  box-shadow:
+    inset 1px 1px 3px #5c1f7b,
+    2px 4px 0 #843aaa,
+    1px 9px 15px #51256736;
+  width: 7%;
+  aspect-ratio: 1;
+  font-size: clamp(18px, 2vw, 30px);
+  top: 19%;
+  left: 11%;
+  animation: vlCoin 3.6s ease-in-out infinite;
+}
+.vl-wallet span:nth-of-type(2) {
+  left: 80%;
+  top: 10%;
+  animation-delay: -1.3s;
+}
+.vl-wallet span:nth-of-type(3) {
+  left: 93%;
+  top: 27%;
+  animation-delay: -2s;
+  width: 5%;
+  font-size: 18px;
+}
+.vl-wallet i {
+  position: absolute;
+  color: white;
+  text-shadow: 0 0 10px #a735ff;
+  font: 26px serif;
+  top: 7%;
+  left: 23%;
+  animation: vlTwinkle 2s ease-in-out infinite alternate;
+}
+.vl-wallet i:nth-of-type(2) {
+  top: 51%;
+  left: 8%;
+  animation-delay: -1s;
+}
+.vl-wallet i:nth-of-type(3) {
+  top: 40%;
+  left: 79%;
+  animation-delay: -0.6s;
+}
+.vl-wallet i:nth-of-type(4) {
+  top: 70%;
+  left: 96%;
+  animation-delay: -1.6s;
 }
 .vl-card {
-  background: #fff;
-  border: 1px solid #c8a4d8;
-  border-radius: clamp(22px, 2.3vw, 38px);
-  box-shadow:
-    0 15px 32px #58117c16,
-    0 3px 6px #51107c0a;
-  padding: clamp(26px, 3.2vw, 52px);
+  background: white;
+  border: 1px solid #e4d8eb;
+  border-radius: 24px;
+  box-shadow: 0 16px 58px #48176912;
+  padding: clamp(24px, 2.5vw, 36px);
   min-width: 0;
+  z-index: 1;
 }
-.vl-card h2 {
-  font-size: clamp(31px, 3.15vw, 50px);
-  line-height: 1.1;
-  letter-spacing: -0.04em;
-  font-weight: 830;
+.vw-login h2 {
+  font-size: clamp(32px, 3.2vw, 46px);
+  letter-spacing: -0.045em;
+  line-height: 1.12;
+  font-weight: 735;
+  margin: 15px 0 20px;
+}
+.vw-login .vl-card h2 {
+  font-size: clamp(26px, 2.3vw, 33px);
+  margin: 0;
 }
 .vl-card > p {
-  font-size: 1.18em;
-  color: var(--muted);
-  margin: 0.2em 0 1em;
+  font-size: 15px;
+  margin: 6px 0 22px;
 }
-.vl-card form > label {
-  font-weight: 720;
+.vl-card form label {
+  font-size: 14px;
+  font-weight: 610;
+}
+.vl-card form label:not(.vl-options label) {
+  display: block;
+  margin: 15px 0 7px;
 }
 .vl-field {
-  border: 1px solid #9c83a9;
-  height: clamp(44px, 3.5vw, 56px);
-  margin: 0.45em 0 1em;
-  border-radius: 0.55em;
-  padding: 0 1em;
-  gap: 0.75em;
+  border: 1px solid #d9d2df;
+  border-radius: 9px;
+  height: 48px;
+  color: #63536f;
+  padding: 0 14px;
+  gap: 12px;
 }
-.vl-field:focus-within {
-  border-color: var(--violet);
-  box-shadow: 0 0 0 3px #6a0aa110;
+.vl-field svg {
+  height: 18px;
+  width: 18px;
+  flex: none;
 }
 .vl-field input {
-  flex: 1;
   min-width: 0;
-  width: 100%;
-  height: 90%;
-  background: transparent;
+  flex: 1;
+  height: 96%;
+  background: white;
+  color: var(--dark);
   outline: none;
-  box-shadow: none;
 }
-.vl-field input::placeholder {
-  color: #65576b;
+.vl-field:focus-within {
+  border-color: var(--purple);
+  box-shadow: 0 0 0 3px #7629b018;
 }
-.vl-field button {
-  padding: 8px;
-  margin-right: -8px;
+.vl-options,
+.vl-new {
+  font-size: 14px;
 }
 .vl-options {
-  justify-content: space-between;
+  margin: 19px 0 23px;
   flex-wrap: wrap;
-  font-size: 0.97em;
-  margin: 1em 0 1.25em;
 }
 .vl-options input {
-  width: 1.15em;
-  height: 1.15em;
-  accent-color: var(--violet);
+  accent-color: #57127c;
+  width: 16px;
+  height: 16px;
 }
-.vl-options :is(a, button),
+.vl-options :is(button, a),
 .vl-new a,
-.vl-item {
-  color: var(--violet);
-  font-weight: 660;
-}
-.vl-submit,
-.vl-card .btn-secondary {
-  justify-content: center;
-  width: 100%;
-  font-size: 1.13em;
-  font-weight: 710;
-  height: clamp(46px, 3.9vw, 62px);
-  border-radius: 0.55em;
+.vl-item,
+.vl-link {
+  color: var(--purple);
+  font-weight: 650;
 }
 .vl-submit {
-  background: var(--violet);
-  color: white;
+  background: #541178;
+  width: 100%;
+  height: 50px;
+  font-size: 16px;
 }
-.vw-login .vl-submit:hover:not(:disabled) {
-  color: white;
-  background: #500970;
-  text-decoration: none;
+.vl-submit:disabled {
+  opacity: 0.65;
 }
-.vl-card .btn-secondary {
-  border: 1.3px solid var(--violet);
-  color: var(--dark);
-  opacity: 1;
-}
-.vl-card .btn-secondary:disabled {
-  cursor: not-allowed;
-}
-.vl-card .mt-4 > .flex:first-child {
-  font-size: 0.95em;
+.vl-new {
+  text-align: center;
+  margin-top: 20px;
   color: var(--muted);
 }
-.vl-card .border-t {
-  border-color: #c4afce;
+.vl-signup .vl-submit {
+  margin-top: 22px;
+}
+.vl-signup .vl-field {
+  height: 44px;
 }
 .vl-google {
-  display: flex;
-  justify-content: center;
+  display: grid;
+  justify-items: center;
   overflow: hidden;
 }
 .vl-google:empty {
   display: none;
 }
-.vl-new {
-  text-align: center;
-  color: var(--muted);
-  margin-top: 1.1em;
+.vl-card [role="status"] {
+  font-size: 12px;
 }
 .vw-login footer {
-  border: 0;
-  border-top: 1px solid #ddcbe2;
-  font-size: 0.88em;
+  background: #280d39;
+  color: white;
 }
 .vw-login footer .vl-bar {
-  gap: 2em;
-  font-weight: 430;
-  padding: 12px 0;
+  gap: 24px;
+  flex-wrap: wrap;
+  padding-block: 26px;
 }
 .vw-login footer span {
   margin-right: auto;
+}
+.vl-split {
+  display: grid;
+  grid-template-columns: 1fr 1.1fr;
+  align-items: center;
+  gap: 6%;
+  padding-block: clamp(50px, 5.5vw, 86px);
+}
+.vl-split > div {
+  min-width: 0;
+}
+.vl-step {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  margin-top: 26px;
+}
+.vl-pill {
+  width: 46px;
+  height: 46px;
+  background: #f4eaff;
+  color: #65158b;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  flex: none;
+}
+.vl-step b {
+  font-size: 18px;
+}
+.vl-step p,
+.vl-grid p,
+.vl-question p {
+  font-size: 16px;
+  margin-top: 5px;
+}
+.vl-link {
+  margin-top: 26px;
+  font-size: 16px;
+}
+.vl-stage {
+  background:
+    radial-gradient(ellipse at 70% 80%, #d7b6fb, transparent 65%), #f1eafa;
+  display: grid;
+  place-items: center;
+  min-height: 555px;
+  padding: 30px;
+  position: relative;
+  border-radius: 30px;
+}
+.vl-paper {
+  width: min(100%, 390px);
+  padding: 33px;
+  background: white;
+  box-shadow: 0 18px 55px #47057722;
+  border-radius: 14px;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.vl-paper h3,
+.vl-grid h3 {
+  font-size: 24px;
+  letter-spacing: -0.035em;
+  font-weight: 700;
+}
+.vl-paper > small {
+  font-weight: 650;
+  color: var(--purple);
+  display: block;
+  margin-bottom: 8px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+.vl-pair {
+  margin-top: 16px;
+}
+.vl-pair span {
+  color: #726581;
+}
+.vl-pair:nth-of-type(1),
+.vl-pair:nth-of-type(5) {
+  border-top: 1px solid var(--edge);
+  padding-top: 16px;
+}
+.vl-pair:last-child {
+  background: #f6effc;
+  padding: 13px;
+  border-radius: 10px;
+}
+.vl-paid,
+.vl-pair small {
+  border-radius: 14px;
+  background: white;
+  color: #12604d;
+  font-weight: 650;
+}
+.vl-paid {
+  position: absolute;
+  bottom: 30px;
+  right: 24px;
+  padding: 17px 22px;
+  box-shadow: 0 10px 31px #42105123;
+  animation: vlPop 0.55s both;
+}
+.vl-tax {
+  background: radial-gradient(circle at 10% 25%, #63248c, #2e0e45);
+}
+.vl-tax .vl-paper {
+  width: min(100%, 440px);
+}
+.vl-pair small {
+  display: flex;
+  align-items: center;
+  padding: 6px 10px;
+  gap: 5px;
+  background: #e0f8ee;
+}
+.vl-band {
+  padding: 74px 0;
+  background: #faf8fe;
+  text-align: center;
+}
+.vl-band .vl-eye {
+  justify-content: center;
+}
+.vl-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  text-align: left;
+  margin-top: 42px;
+}
+.vl-grid article {
+  background: #fff;
+  border: 1px solid var(--edge);
+  padding: 28px;
+  border-radius: 18px;
+}
+.vl-grid h3 {
+  font-size: 22px;
+  margin: 21px 0 9px;
+}
+.vl-grid article:nth-child(2) .vl-pill {
+  background: #fff1e1;
+  color: #a65f16;
+}
+.vl-grid article:nth-child(3) .vl-pill {
+  background: #ddf6ef;
+  color: #127458;
+}
+.vl-grid article:nth-child(4) .vl-pill {
+  background: #e6f1ff;
+  color: #28549a;
+}
+.vl-grid article:nth-child(5) .vl-pill {
+  background: #fdeaf5;
+  color: #ac4086;
+}
+.vl-roles {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.vl-roles article {
+  padding: 0 0 22px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.vl-roles article :is(h3, p, button) {
+  margin-inline: 21px;
+}
+.vl-roles p {
+  flex: 1;
+}
+.vl-roles button {
+  font-size: 14px;
+  text-align: left;
+}
+.vl-roles .vl-art {
+  height: 170px;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(circle at 50% 80%, #cfb0f1, transparent 57%), #efe3ff;
+}
+.vl-roles .vl-art .vl-pill {
+  height: 98px;
+  width: 98px;
+  background: #ffffffdc;
+  border-radius: 27px;
+  box-shadow:
+    0 7px 0 #ffffff66,
+    0 17px 30px #37115218;
+  transform: rotate(-7deg);
+}
+.vl-roles article:nth-child(2) .vl-art {
+  background: linear-gradient(125deg, #fff1d7, #ffd7c0);
+}
+.vl-roles article:nth-child(3) .vl-art {
+  background: linear-gradient(125deg, #dbfcf4, #a8e2d7);
+}
+.vl-roles article:nth-child(4) .vl-art {
+  background: linear-gradient(125deg, #f3e6ff, #c8cdff);
+}
+.vw-login #faq {
+  align-items: start;
+}
+.vl-question {
+  border-bottom: 1px solid var(--edge);
+}
+.vl-question button {
+  width: 100%;
+  padding: 20px 0;
+  font-weight: 600;
+  text-align: left;
+  font-size: 17px;
+}
+.vl-question button[aria-expanded="true"] {
+  color: var(--purple);
+}
+.vl-question svg {
+  flex: none;
+  transition: transform 0.28s;
+}
+.vl-question [aria-expanded="true"] svg {
+  transform: rotate(45deg);
+}
+.vl-question > div {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.32s;
+}
+.vl-question > div > div {
+  overflow: hidden;
+}
+.vl-question [aria-hidden="false"] {
+  grid-template-rows: 1fr;
+}
+.vl-question p {
+  padding-bottom: 18px;
+}
+.vl-cta {
+  background: linear-gradient(115deg, #3d0959, #711fa1);
+  color: white;
+  padding-block: 54px;
+}
+.vl-cta h2 {
+  margin: 0;
+  font-size: clamp(26px, 2.5vw, 38px);
+}
+.vl-cta :is(button, a) {
+  color: #491067;
+  background: white;
+  white-space: nowrap;
 }
 .vw-login dialog {
   margin: auto;
@@ -250,20 +607,20 @@
 .vw-login dialog::backdrop {
   background: #23063066;
 }
-.vw-login article {
+.vw-login dialog article {
   padding: 28px;
   font-size: 15px;
 }
-.vw-login article h2 {
+.vw-login dialog article h2 {
   font-size: 24px;
   font-weight: 750;
 }
-.vw-login article h3,
+.vw-login dialog article h3,
 .vl-item {
   margin-top: 18px;
   font-weight: 680;
 }
-.vw-login article p {
+.vw-login dialog article p {
   margin-top: 4px;
   color: var(--muted);
 }
@@ -272,128 +629,312 @@
   right: 22px;
   top: 30px;
 }
-@media (max-width: 920px) {
+.vw-login dialog .vl-item {
+  width: 100%;
+  text-align: left;
+}
+.vw-login dialog article p {
+  font-size: 15px;
+}
+.vw-login dialog article h2 {
+  margin: 0 32px 20px 0;
+}
+.vw-login :is(button, a):focus-visible {
+  outline: 3px solid #a663d6;
+  outline-offset: 4px;
+}
+.vw-login
+  :is(
+    .vl-register,
+    .vl-submit,
+    .vl-grid article,
+    .vl-pill,
+    .vl-link svg,
+    .vl-cta a
+  ) {
+  transition:
+    transform 0.25s,
+    box-shadow 0.25s,
+    border-color 0.25s;
+}
+@media (hover: hover) {
+  .vl-bar nav button:hover,
+  .vl-question button:hover {
+    color: var(--purple);
+  }
+  .vw-login footer :is(a, button):hover,
+  .vl-options :is(a, button):hover,
+  .vl-new a:hover {
+    text-decoration: underline;
+  }
+  .vl-register:hover,
+  .vl-submit:hover:not(:disabled),
+  .vl-cta a:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 7px 18px #48125929;
+  }
+  .vl-link:hover svg {
+    transform: translateX(5px);
+  }
+  .vl-grid article:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 14px 30px #400e6e20;
+    border-color: #c99cdd;
+  }
+  .vl-grid article:hover .vl-pill {
+    transform: translateY(-4px) scale(1.08);
+  }
+}
+@keyframes vlFloat {
+  50% {
+    transform: translateY(-10px);
+  }
+}
+@keyframes vlGlow {
+  to {
+    transform: translateX(-32%);
+  }
+}
+@keyframes vlCoin {
+  0%,
+  100% {
+    transform: perspective(400px) translateY(10px) rotateZ(-12deg)
+      rotateY(-38deg);
+  }
+  50% {
+    transform: perspective(400px) translateY(-12px) rotateZ(10deg)
+      rotateY(38deg);
+  }
+}
+@keyframes vlTwinkle {
+  from {
+    transform: scale(0.25);
+  }
+  to {
+    transform: scale(1.1) rotate(65deg);
+  }
+}
+@keyframes vlPop {
+  0% {
+    transform: translateY(20px) scale(0.8);
+    opacity: 0;
+  }
+  70% {
+    transform: scale(1.06);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes vlRise {
+  from {
+    translate: 0 34px;
+    opacity: 0;
+  }
+  to {
+    translate: 0 0;
+    opacity: 1;
+  }
+}
+@keyframes vlSlide {
+  from {
+    translate: 34px 0;
+    opacity: 0;
+  }
+  to {
+    translate: 0 0;
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .vl-card {
+    animation: vlSlide 0.6s ease-out both;
+  }
+  .vl-hero :is(.vl-eye, h1 span, p, .vl-wallet) {
+    animation: vlRise 0.7s ease-out backwards;
+  }
+  .vl-hero h1 span + span {
+    animation-delay: 0.12s;
+  }
+  .vl-hero p {
+    animation-delay: 0.2s;
+  }
+  .vl-hero .vl-wallet {
+    animation-delay: 0.28s;
+  }
+  .vw-login .vl-seen,
+  .vl-seen .vl-pair {
+    animation: vlRise 0.65s var(--delay, 0ms) ease-out backwards;
+  }
+  .vl-stage.vl-seen {
+    animation-name: vlSlide;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vw-login *,
+  .vw-login *::before {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
+}
+@media (max-width: 1150px) {
+  .vl-wrap,
+  .vl-bar {
+    width: 92%;
+  }
+  .vl-roles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .vl-split {
+    gap: 4%;
+  }
+}
+@media (max-width: 900px) {
   .vl-bar nav {
     display: none;
   }
-  .vl-bar .vl-menu {
-    display: flex;
-    margin-left: 12px;
+  .vl-menu {
+    display: block;
+    padding: 6px;
   }
-  .vl-bar .vl-register {
+  .vl-register {
     margin-left: auto;
   }
-  .vw-login main {
-    display: flex;
-    flex-direction: column;
-    gap: 24px;
-    width: min(92%, 500px);
-  }
-  .vl-hero {
-    padding: 0;
-    text-align: center;
+  .vl-intro {
+    grid-template-columns: minmax(0, 1fr) 380px;
+    gap: 3%;
   }
   .vl-hero h1 {
-    font-size: clamp(25px, 6vw, 38px);
+    font-size: 4.6vw;
   }
-  .vl-hero p {
-    font-size: 15px;
-    margin: 0.6em auto 0;
+  .vl-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .vl-hero img {
-    display: none;
+  .vl-stage {
+    padding: 16px;
+  }
+  .vl-paper {
+    padding: 20px;
+  }
+}
+@media (max-width: 760px) {
+  .vl-intro,
+  .vl-split {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+    align-items: stretch;
+    padding-block: 40px;
+  }
+  .vl-intro {
+    padding: 25px 0 40px;
+    gap: 18px;
+    max-width: 490px;
   }
   .vl-card {
+    order: -1;
+    padding: 24px;
+    border-radius: 17px;
+  }
+  .vl-hero {
+    margin-top: 18px;
+  }
+  .vl-hero h1 {
+    font-size: clamp(34px, 9.8vw, 48px);
+  }
+  .vl-hero p {
+    font-size: 16px;
+  }
+  .vl-wallet {
+    margin: 14px auto 0;
     width: 100%;
+  }
+  .vl-wallet span {
+    font-size: 4vw;
+  }
+  .vl-wallet span:nth-of-type(3) {
+    font-size: 3vw;
   }
   .vl-field input {
     font-size: 16px;
   }
-}
-@media (max-width: 600px) {
+  .vl-bar {
+    min-height: 65px;
+    gap: 8px;
+  }
   .vl-brand {
-    font-size: 21px;
+    font-size: 20px;
+    gap: 5px;
+  }
+  .vl-brand img {
+    width: 34px;
   }
   .vl-register {
-    font-size: 12px;
-    padding: 7px;
+    min-height: 37px;
+    padding: 0 12px;
+    font-size: 13px;
+  }
+  .vl-band {
+    padding-block: 44px;
+  }
+  .vl-stage {
+    min-height: 485px;
+  }
+  .vl-paid {
+    bottom: 13px;
+    padding: 12px 15px;
+  }
+  .vl-tax {
+    order: 1;
+    min-height: 420px;
+  }
+  .vl-cta .vl-wrap {
+    flex-direction: column;
+    text-align: center;
+    gap: 20px;
   }
   .vw-login footer .vl-bar {
-    flex-wrap: wrap;
-    gap: 12px;
-    justify-content: center;
+    gap: 16px;
   }
   .vw-login footer span {
     width: 100%;
-    text-align: center;
-    order: 2;
   }
-  .vl-card {
-    padding: 23px 18px;
+}
+@media (max-width: 560px) {
+  .vl-grid {
+    grid-template-columns: 1fr;
+    margin-top: 24px;
   }
-  .vl-card h2 {
-    font-size: 28px;
+  .vl-register svg {
+    display: none;
   }
-  .vl-card > p {
-    font-size: 15px;
-  }
-  .vl-options {
+  .vl-options,
+  .vl-options label {
     font-size: 13px;
   }
-  .vl-hero p {
-    display: none;
+  .vl-hero .vl-eye {
+    font-size: 11px;
   }
-  .vl-hero h1 br {
-    display: none;
-  }
-  .vl-hero h1 span:before {
-    content: " ";
-  }
-  .vl-hero h1 {
-    font-size: 5.5vw;
+  .vl-split h2,
+  .vl-band h2 {
+    font-size: 31px;
   }
 }
-@media (max-width: 355px) {
-  .vl-options {
-    font-size: 12px;
+@media (max-width: 370px) {
+  .vl-brand {
+    font-size: 17px;
   }
-  .vl-bar .vl-register svg {
-    display: none;
-  }
-}
-.vl-brand img {
-  filter: contrast(1.16) brightness(1.1);
-}
-@media (min-width: 921px) and (min-aspect-ratio: 5/3) {
-  .vw-login main {
-    width: min(94%, 162vh);
-    padding-block: 9px;
+  .vl-brand img {
+    width: 26px;
   }
   .vl-card {
-    padding: clamp(23px, 3.25vh, 44px);
-    font-size: clamp(14px, 2vh, 18px);
+    padding: 18px;
   }
-  .vl-card h2 {
-    font-size: clamp(32px, 4.8vh, 46px);
+  .vl-paper {
+    padding: 14px;
   }
-  .vl-field {
-    margin-bottom: 0.78em;
-    height: clamp(42px, 5.45vh, 54px);
-  }
-  .vl-submit,
-  .vl-card .btn-secondary {
-    height: clamp(44px, 5.9vh, 56px);
-  }
-  .vl-hero h1 {
-    font-size: min(5.85vw, 9.7vh);
-  }
-  .vl-hero p {
-    font-size: min(1.82vw, 2.8vh);
-  }
-  .vl-bar {
-    padding-block: 9px;
-  }
-  .vl-brand {
-    font-size: min(2.6vw, 4vh);
+  .vl-register {
+    padding: 0 8px;
   }
 }

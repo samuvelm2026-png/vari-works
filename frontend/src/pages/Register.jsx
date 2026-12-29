@@ -1,81 +1,123 @@
-import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
-import { useAuth } from '../context/AuthContext'
-import { ErrorBanner } from '../components/ui/Primitives'
-import logo from '../assets/logo.png'
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
+import { ErrorBanner } from "../components/ui/Primitives";
+import {
+  User,
+  Phone,
+  Mail,
+  LockKeyhole,
+  Eye,
+  EyeOff,
+  ArrowRight,
+} from "lucide-react";
+import { useAuthOptions } from "./account/AccountExtras";
+import Landing from "./Landing";
 
 export default function Register() {
-  const { register, login } = useAuth()
-  const navigate = useNavigate()
-  const [form, setForm] = useState({ email: '', password: '', full_name: '', phone_number: '' })
-  const [error, setError] = useState('')
-  const [submitting, setSubmitting] = useState(false)
+  const { register, login } = useAuth();
+  const navigate = useNavigate();
+  const [form, setForm] = useState({
+    email: "",
+    password: "",
+    full_name: "",
+    phone_number: "",
+  });
+  const [error, setError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
   const handleSubmit = async (e) => {
-    e.preventDefault()
-    setError('')
-    setSubmitting(true)
+    e.preventDefault();
+    setError("");
+    setSubmitting(true);
     try {
-      await register(form)
-      await login({ email: form.email, password: form.password })
-      navigate('/companies')
+      await register(form);
+      await login({ email: form.email, password: form.password });
+      navigate("/companies");
     } catch (err) {
-      setError(err.detail || 'Registration failed.')
+      setError(err.detail || "Registration failed.");
     } finally {
-      setSubmitting(false)
+      setSubmitting(false);
     }
-  }
+  };
 
+  const options = useAuthOptions();
+  const [visible, setVisible] = useState(false);
+  const fields = [
+    ["full_name", "Full name", "text", "name", "Enter your name", User],
+    ["email", "Email address", "email", "email", "you@company.com", Mail],
+    [
+      "phone_number",
+      "Phone number",
+      "tel",
+      "tel",
+      "Enter mobile number",
+      Phone,
+    ],
+    [
+      "password",
+      "Password",
+      visible ? "text" : "password",
+      "new-password",
+      "At least 8 characters",
+      LockKeyhole,
+    ],
+  ];
   return (
-    <div className="auth-surface min-h-screen flex items-center justify-center bg-ink px-4">
-      <div className="w-full max-w-sm">
-        <div className="text-center mb-8">
-          <img src={logo} alt="VariWorks logo" className="h-20 w-auto mx-auto" />
-        </div>
-
-        <form onSubmit={handleSubmit} className="card p-6 bg-white">
-          <h1 className="text-lg font-bold text-slate-900 mb-1">Create your account</h1>
-          <p className="text-sm text-slate-500 mb-5">Set up GST invoicing for your business.</p>
-
+    <Landing signup options={options}>
+      {() => (
+        <section
+          className="vl-card vl-signup"
+          aria-labelledby="register-heading"
+        >
+          <h2 id="register-heading">Create your account</h2>
+          <p>Get started with VariWorks.</p>
           <ErrorBanner message={error} />
-
-          <div className="mb-4">
-            <label className="label">Full name</label>
-            <input className="input" value={form.full_name} onChange={(e) => setForm({ ...form, full_name: e.target.value })} />
+          <form onSubmit={handleSubmit}>
+            {fields.map(([name, label, type, auto, hint, Icon]) => (
+              <div key={name}>
+                <label htmlFor={name}>{label}</label>
+                <div className="vl-field">
+                  <Icon />
+                  <input
+                    id={name}
+                    type={type}
+                    autoComplete={auto}
+                    placeholder={hint}
+                    required={name === "email" || name === "password"}
+                    minLength={name === "password" ? 8 : undefined}
+                    value={form[name]}
+                    onChange={(e) =>
+                      setForm({ ...form, [name]: e.target.value })
+                    }
+                  />
+                  {name === "password" && (
+                    <button
+                      type="button"
+                      aria-label={visible ? "Hide password" : "Show password"}
+                      onClick={() => setVisible(!visible)}
+                    >
+                      {visible ? <EyeOff /> : <Eye />}
+                    </button>
+                  )}
+                </div>
+              </div>
+            ))}
+            <button
+              type="submit"
+              aria-busy={submitting}
+              disabled={submitting}
+              className="vl-submit"
+            >
+              {submitting ? "Creating account…" : "Create account"}{" "}
+              <ArrowRight />
+            </button>
+          </form>
+          <div className="vl-new">
+            Already have an account? <Link to="/login">Sign in</Link>
           </div>
-          <div className="mb-4">
-            <label className="label">Email</label>
-            <input type="email" required className="input" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
-          </div>
-          <div className="mb-4">
-            <label className="label">Phone number</label>
-            <input className="input" value={form.phone_number} onChange={(e) => setForm({ ...form, phone_number: e.target.value })} />
-          </div>
-          <div className="mb-5">
-            <label className="label">Password</label>
-            <input
-              type="password"
-              required
-              minLength={8}
-              className="input"
-              value={form.password}
-              onChange={(e) => setForm({ ...form, password: e.target.value })}
-            />
-            <p className="text-xs text-slate-400 mt-1">At least 8 characters.</p>
-          </div>
-
-          <button type="submit" aria-busy={submitting} disabled={submitting} className="btn-primary w-full">
-            {submitting ? 'Creating account…' : 'Create account'}
-          </button>
-
-          <p className="text-sm text-slate-500 text-center mt-5">
-            Already have an account?{' '}
-            <Link to="/login" className="font-semibold text-ink hover:underline">
-              Sign in
-            </Link>
-          </p>
-        </form>
-      </div>
-    </div>
-  )
+        </section>
+      )}
+    </Landing>
+  );
 }

@@ -10,6 +10,7 @@ import ProtectedRoute from "./components/ProtectedRoute";
 import Layout from "./components/Layout";
 
 import Inbox from "./pages/operations/Inbox";
+import Recovery from "./pages/account/Recovery";
 import AccountAction from "./pages/account/AccountAction";
 import AdminLogin from "./pages/AdminLogin";
 import Admin from "./pages/Admin";
@@ -34,8 +35,8 @@ export default function App() {
   return (
     <AuthProvider>
       <Routes>
+        <Route path="/forgot-password" element={<Recovery />} />
         {[
-          "forgot-password",
           "reset-password",
           "verify-email",
           "resend-verification",

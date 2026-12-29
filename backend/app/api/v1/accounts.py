@@ -1,3 +1,5 @@
+import hmac
+from fastapi import Response
 import secrets
 
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
@@ -13,7 +15,7 @@ from app.core.config import settings
 from app.core.database import get_db
 from app.core.security import hash_password, verify_password
 from app.models.user import ADMIN_EMAIL, User
-from app.services.account_mail import digest, enabled, queue_link
+from app.services.account_mail import digest, enabled, queue_link, deliver_code
 
 router = APIRouter(prefix="/auth", tags=["accounts"])
 DB = Depends(get_db)
@@ -51,9 +53,66 @@ async def request_link(body, purpose, db, background):
     return {"message": "If this address is eligible, check your inbox for a link."}
 
 
+class VerifyCode(Address):
+    code: str = Field(pattern=r"^[0-9]{6}$")
+
+
+def code_digest(uid, code):
+    payload = f"variworks:reset:{uid}:{code}".encode()
+    return hmac.digest(settings.JWT_SECRET_KEY.encode(), payload, "sha256").hex()
+
+
 @router.post("/forgot-password")
 async def forgot(body: Address, background: BackgroundTasks, db=DB):
-    return await request_link(body, "reset", db, background)
+    if not enabled():
+        raise HTTPException(503, "Email delivery is not configured. Ask your administrator to enable SMTP and try again.")
+    user = await db.scalar(select(User).where(User.email == body.email, User.is_active))
+    if user:
+        code = f"{secrets.randbelow(1_000_000):06d}"
+        issued = await db.scalar(text("""
+            INSERT INTO account_links(user_id,purpose,digest,expires_at,code_attempts)
+            VALUES(:uid,'reset',:digest,now()+interval '10 minutes',0)
+            ON CONFLICT(user_id,purpose) DO UPDATE SET
+              digest=excluded.digest, issued_at=now(), expires_at=excluded.expires_at,
+              code_attempts=0
+            WHERE account_links.issued_at <= now()-interval '60 seconds'
+            RETURNING user_id
+        """), dict(uid=user.id, digest=code_digest(user.id, code)))
+        await db.commit()
+        if issued:
+            background.add_task(deliver_code, user.email, code)
+    return {"message": "If this account is active, check your email for a six-digit code."}
+
+
+@router.post("/verify-reset-code")
+async def verify_reset_code(body: VerifyCode, response: Response, db=DB):
+    response.headers["Cache-Control"] = "no-store"
+    row = (await db.execute(text("""
+        SELECT a.user_id, a.digest FROM account_links a
+        JOIN users u ON u.id=a.user_id
+        WHERE u.email=:email AND u.is_active AND a.purpose='reset'
+          AND a.expires_at>now() AND a.code_attempts<5
+        FOR UPDATE OF a
+    """), dict(email=str(body.email)))).first()
+    invalid = HTTPException(400, "Invalid or expired code. Check the latest email or request a new code.")
+    if not row:
+        raise invalid
+    if not secrets.compare_digest(row.digest, code_digest(row.user_id, body.code)):
+        await db.execute(text("""
+            UPDATE account_links SET code_attempts=code_attempts+1
+            WHERE user_id=:uid AND purpose='reset'
+        """), dict(uid=row.user_id))
+        await db.commit()
+        raise invalid
+    # Exchange the code once. The browser holds this short-lived token in memory.
+    token = secrets.token_urlsafe(40)
+    await db.execute(text("""
+        UPDATE account_links SET digest=:digest, code_attempts=NULL,
+            expires_at=now()+interval '10 minutes'
+        WHERE user_id=:uid AND purpose='reset'
+    """), dict(uid=row.user_id, digest=digest(token)))
+    await db.commit()
+    return {"token": token}
 
 
 @router.post("/resend-verification")
@@ -64,7 +123,7 @@ async def resend(body: Address, background: BackgroundTasks, db=DB):
 async def consume(db, token, purpose):
     uid = await db.scalar(
         text("""DELETE FROM account_links WHERE digest=:digest AND purpose=:purpose
-        AND expires_at>now() RETURNING user_id"""),
+        AND code_attempts IS NULL AND expires_at>now() RETURNING user_id"""),
         dict(digest=digest(token), purpose=purpose),
     )
     user = await db.get(User, uid, with_for_update=True) if uid else None

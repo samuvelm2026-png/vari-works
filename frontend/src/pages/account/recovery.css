@@ -1,0 +1,29 @@
+.vr-page{height:100dvh;overflow:auto;background:radial-gradient(ellipse at 15% 90%,#ecd9ff,transparent 53%),radial-gradient(ellipse at 90% 15%,#f1e1ff,transparent 50%),#fbf9ff;color:#251331;display:flex;flex-direction:column}
+.vr-page header,.vr-page aside,.vr-page a,.vr-field,.vr-next,.vr-icon,.vr-field button{display:flex;align-items:center;justify-content:center;gap:10px}
+.vr-page header,.vr-page aside{justify-content:space-between}
+.vr-page header{padding:15px 6%;background:white;border-bottom:1px solid #e6def0}
+.vr-page header a:first-child{font-size:clamp(19px,3vw,26px);font-weight:800;letter-spacing:-1px;color:#30093e}
+.vr-page img{width:1.6em}
+.vr-page a,.vr-page button{color:#651688;font-weight:600;font-size:14px}
+.vr-page svg{width:19px;height:19px;flex:none}
+.vr-page main{flex:1;display:grid;place-items:center;padding:32px 15px}
+.vr-page form{width:min(100%,480px);min-width:0;background:white;border:1px solid #e6d9ef;border-radius:24px;padding:clamp(22px,4vw,42px);box-shadow:0 20px 65px #4d076912;text-align:center}
+.vr-steps{display:flex;gap:8px;margin-bottom:30px}
+.vr-steps span{flex:1;font-size:13px;font-weight:600;color:#766b80;border-top:4px solid #eee9f3;padding-top:8px}
+.vr-steps .lit{border-color:#7925a3;color:#67198e}
+.vr-icon{width:62px;height:62px;border-radius:20px;margin:auto;background:#f3e7ff;color:#701aa0}
+.vr-icon svg{width:30px;height:30px}
+.vr-page h1{font-size:clamp(25px,4vw,31px);line-height:1.2;letter-spacing:-1px;font-weight:800;margin:18px 0 10px}
+.vr-page p{font-size:15px;color:#655b70;line-height:1.6;margin-bottom:26px;overflow-wrap:anywhere}
+.vr-page label{display:block;text-align:left;font-weight:600;font-size:14px;margin-top:16px}
+.vr-field,.vr-code{border:1px solid #cbbfd6;border-radius:10px;padding:0 15px;color:#6d5779;margin-top:7px}
+.vr-page input{min-width:0;width:100%;font-weight:400;height:50px;font-size:16px;background:transparent;color:#291335;outline:none}
+.vr-field:focus-within,.vr-code:focus{border-color:#862eb5;box-shadow:0 0 0 3px #f2e7fc}
+.vr-page .vr-code{text-align:center;letter-spacing:.55em;text-indent:.55em;font-size:25px;height:60px;font-weight:600}
+.vr-page .vr-next{background:linear-gradient(105deg,#490969,#771ba2);width:100%;color:white;font-size:16px;border-radius:10px;margin-top:23px;height:51px}
+.vr-page aside{margin-top:20px}
+.vr-page button:disabled{color:#786d80;cursor:default}
+.vr-page .vr-next:disabled{color:white;opacity:.7}
+.vr-page small{display:block;margin-top:14px;color:#245e49}
+.vr-page [role=alert]{color:#a52240}
+@media(max-width:450px){.vr-page header{padding:14px}.vr-page header a{font-size:12px;gap:4px}.vr-page main{grid-template-columns:100%}}

@@ -5,7 +5,6 @@ import { ErrorBanner } from '../../components/ui/Primitives'
 import { useAuth } from '../../context/AuthContext'
 import logo from '../../assets/logo.png'
 const titles = {
-  'forgot-password': 'Forgot password',
   'reset-password': 'Choose a new password',
   'resend-verification': 'Resend verification email',
   'verify-email': 'Verify email',
@@ -23,7 +22,7 @@ export default function AccountAction({ action }) {
   useEffect(() => {
     if (token) history.replaceState(null, '', location.pathname)
   }, [token])
-  const needsEmail = ['resend-verification', 'forgot-password'].includes(action)
+  const needsEmail = action === 'resend-verification'
   async function submit(e) {
     e.preventDefault()
     setBusy(true)
