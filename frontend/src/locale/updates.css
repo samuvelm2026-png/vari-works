@@ -1,0 +1,181 @@
+.workspace-topbar button.vwLang {
+  display: flex;
+  align-items: center;
+  color: white;
+  background: #ffffff10;
+  gap: 7px;
+  border: 1px solid #ffffff42;
+  border-radius: 8px;
+  padding: 7px 10px;
+  font-size: 13px;
+}
+.vwLang bdi {
+  max-width: 105px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.vwLanguages,
+.vwToast {
+  position: fixed;
+  inset: 68px 16px auto auto;
+  margin: 0;
+  width: min(340px, calc(100vw - 24px));
+  border-radius: 16px;
+  background: white;
+  box-shadow: 0 14px 52px #22053828;
+  border: 1px solid #e4dbea;
+  color: #29183b;
+  font-size: 14px;
+}
+.vwLanguages::backdrop {
+  background: #21083318;
+}
+.vwLanguages > div {
+  padding: 14px;
+}
+.vwLanguages input {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #cabdda;
+  border-radius: 9px;
+  margin-bottom: 10px;
+}
+.vwLanguages section {
+  max-height: min(55dvh, 438px);
+  overflow: auto;
+}
+.vwLanguages button {
+  display: flex;
+  align-items: center;
+  padding: 10px;
+  width: 100%;
+  gap: 10px;
+  border-radius: 8px;
+}
+.vwLanguages small {
+  margin-left: auto;
+  color: #746782;
+}
+.vwLanguages button:hover,
+.vwLanguages button[aria-pressed="true"],
+.vwSwitch button[aria-pressed="true"] {
+  background: #f1e7fc;
+  color: #5d168c;
+  font-weight: 600;
+}
+.vwUnread {
+  position: absolute;
+  right: -2px;
+  top: -1px;
+  background: #ca2256;
+  border: 1px solid #39094e;
+  color: white;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 700;
+  min-width: 17px;
+  padding: 1px 4px;
+}
+.vwToast {
+  z-index: 45;
+  padding: 18px;
+  right: 12px;
+}
+.vwToast strong {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  margin: 8px 0 16px;
+}
+.vwToast div,
+.vwSwitch {
+  display: flex;
+  gap: 6px;
+  justify-content: flex-end;
+}
+.vwToast button,
+.vwSwitch button {
+  padding: 8px 11px;
+  font-weight: 550;
+  border-radius: 8px;
+}
+.vwToast button:last-child {
+  background: #520d78;
+  color: white;
+}
+.vwSwitch {
+  background: #f8f7fa;
+  border-radius: 10px;
+  padding: 3px;
+  font-size: 13px;
+}
+.vwSwitch button {
+  flex: 1 1 auto;
+  padding: 8px;
+}
+.vwNews {
+  display: grid;
+  gap: 14px;
+  color: #21132b;
+}
+.vwNews button {
+  text-align: left;
+}
+.vwNews .vwSwitch button {
+  text-align: center;
+}
+.vwNews h3 {
+  font-size: 18px;
+  font-weight: 650;
+}
+.vwNews a,
+.vwNews > button:not(.vwArticle),
+.vwNews small,
+.vwToast small {
+  color: #64149a;
+  font-weight: 600;
+}
+.vwNews label {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.vwArticle {
+  display: grid;
+  gap: 6px;
+  border-top: 1px solid #ece6ef;
+  padding: 12px 0 0;
+  line-height: 1.5;
+}
+.vwArticle:hover span,
+.vwNews a {
+  text-decoration: underline;
+}
+.vwNews iframe {
+  width: 100%;
+}
+html:not(:lang(en)) .dash-home .metric-heading span {
+  overflow-wrap: anywhere;
+  white-space: normal;
+  line-height: 1.45;
+}
+html:not(:lang(en)) .dash-home .dash-kpis a {
+  height: auto;
+  min-height: 82px;
+}
+@media (max-width: 670px) {
+  .vwLang bdi,
+  .vwLang svg:last-child {
+    display: none;
+  }
+  .workspace-topbar button.vwLang {
+    padding: 6px;
+  }
+  .workspace-topbar .vw-page-name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}

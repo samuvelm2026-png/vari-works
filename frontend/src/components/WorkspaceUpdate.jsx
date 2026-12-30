@@ -1,3 +1,4 @@
+import {useLanguage} from "../locale/Language";
 import { useState, useContext, useRef, useEffect } from "react";
 import {
   Search,
@@ -16,6 +17,7 @@ import { useBook } from "../business/shared";
 import { api } from "../api/client";
 
 export function Jump({ groups, admin, onChoose }) {
+  const {t,code}=useLanguage()
   const [q, set] = useState(""),
     [open, toggle] = useState(false),
     [idx, focus] = useState(0);
@@ -40,6 +42,7 @@ export function Jump({ groups, admin, onChoose }) {
   );
   const rank = ({ label, group }) => {
     const s = label.toLowerCase();
+    if(key && t(label).toLowerCase().startsWith(key)) return 1;
     return s === key
       ? 0
       : s.startsWith(key)
@@ -81,7 +84,7 @@ export function Jump({ groups, admin, onChoose }) {
         aria-controls="pages"
         aria-expanded={open}
         aria-activedescendant={open && matches[idx] ? "jump-" + idx : undefined}
-        placeholder="Search or jump to a page…"
+        placeholder={code==="en"?"Search or jump to a page…":t("Search")+"…"}
         value={q}
         onFocus={() => toggle(true)}
         onClick={() => toggle(true)}
@@ -117,7 +120,7 @@ export function Jump({ groups, admin, onChoose }) {
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => go(i)}
             >
-              {i.label}
+              {t(i.label)}
               <small>{i.group}</small>
             </button>
           ))}
@@ -128,15 +131,16 @@ export function Jump({ groups, admin, onChoose }) {
   );
 }
 export function Gear({ compact = false }) {
+  const {t}=useLanguage()
   return (
     <Link
-      aria-label="Settings"
-      title="Settings"
+      aria-label={t("Settings")}
+      title={t("Settings")}
       to="/settings"
       className="vw-nav-settings"
       aria-current={useLocation().pathname === "/settings" ? "page" : undefined}
     >
-      <Settings size={18} />{!compact && "Settings"}
+      <Settings size={18} />{!compact && t("Settings")}
     </Link>
   );
 }

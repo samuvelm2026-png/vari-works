@@ -28,3 +28,12 @@ api_router.include_router(books.router)
 
 from app.api.v1 import insights
 api_router.include_router(insights.router)
+
+from fastapi import Depends
+from app.core.deps import get_current_user
+from app.public_updates import updates
+
+api_router.add_api_route(
+    "/public-updates", updates, methods=["GET"],
+    dependencies=[Depends(get_current_user)], tags=["Notifications"],
+)

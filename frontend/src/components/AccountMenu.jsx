@@ -1,3 +1,5 @@
+import {useLanguage} from "../locale/Language";
+import {NewsPanel,NewsToast,useUpdates} from "./Updates";
 import { Notices } from "../business/Tools";
 import Skeleton from "../components/ui/Skeleton";
 import { useEffect, useRef, useState } from "react";
@@ -99,6 +101,8 @@ const answers = [
 export default function AccountMenu({ workspace, onLogout }) {
   const { user } = useAuth();
   const navigate = useNavigate();
+  const news=useUpdates(user?.id,!!workspace);
+  const {t}=useLanguage();
   const dialog = useRef(null);
   const [panel, setPanel] = useState("");
   const open = (name) => {
@@ -116,10 +120,10 @@ export default function AccountMenu({ workspace, onLogout }) {
       {workspace && (
         <button
           className="grid h-10 w-10 place-items-center rounded-full text-brand-800 hover:bg-white"
-          aria-label="Notifications"
-          onClick={() => open("Notifications")}
+          style={{position:"relative",color:"white"}} aria-label={t("Notifications")}
+          onClick={() => {news.show(null);news.select("Workspace");open("Notifications")}}
         >
-          <Bell size={21} />
+          <Bell size={21} />{news.unread.length>0&&<span className="vwUnread">{news.unread.length}</span>}
         </button>
       )}
       <button
@@ -129,6 +133,7 @@ export default function AccountMenu({ workspace, onLogout }) {
       >
         {initial}
       </button>
+      {workspace&&!panel&&<NewsToast news={news} open={()=>open("Notifications")}/>}
       <dialog
         ref={dialog}
         aria-label={panel}
@@ -143,7 +148,7 @@ export default function AccountMenu({ workspace, onLogout }) {
         }}
       >
         <div className="flex items-center justify-between border-b px-6 py-4">
-          <h2 className="text-lg font-semibold">{panel}</h2>
+          <h2 className="text-lg font-semibold">{t(panel)}</h2>
           <button
             aria-label="Close panel"
             onClick={close}
@@ -154,7 +159,7 @@ export default function AccountMenu({ workspace, onLogout }) {
         </div>
         <div className="space-y-6 p-6 text-sm [overflow-wrap:anywhere]">
           {panel === "Notifications" && (
-            <Notifications companyId={active?.id} close={close} />
+            <NewsPanel news={news}><Notifications companyId={active?.id} close={close} /></NewsPanel>
           )}
           {panel === "Profile" && (
             <>

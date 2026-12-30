@@ -1,3 +1,5 @@
+import {useLanguage} from "../locale/Language";
+import {LanguageProvider,LanguageMenu} from "../locale/Language";
 import SmartSidebar from "./SmartSidebar";
 import { PanelLeftClose, PanelLeftOpen, ChevronRight, ShoppingBag, Wallet, Landmark, Activity as Pulse } from "lucide-react";
 import { groups } from "../business/shared";
@@ -110,6 +112,11 @@ function usePageTitle(companyId) {
 }
 
 export default function Layout() {
+  const {user}=useAuth();
+  return <LanguageProvider key={user.id} userId={user.id}><Workspace/></LanguageProvider>
+}
+function Workspace(){
+  const {t}=useLanguage();
   const { user, logout } = useAuth();
   const workspace = useCompany();
   const [prefs, change] = usePreferences(user.id);
@@ -199,8 +206,9 @@ export default function Layout() {
               <ChevronRight size={20} />
             </button>
           )}
-          <h1 className="vw-page-name" title={title}>{title}</h1>
+          <h1 className="vw-page-name" title={t(title)}>{t(title)}</h1>
           <div className="vw-actions flex items-center gap-2">
+            <LanguageMenu/>
             <AccountMenu
               workspace={workspace}
               onLogout={handleLogout}

@@ -1,3 +1,4 @@
+import {useLanguage} from "../locale/Language";
 import { Trends } from "../business/InvoiceTrend";
 import { api } from "../api/client";
 import { Metrics } from "../business/shared";
@@ -25,6 +26,7 @@ import "./dashboard.css";
 const fmt = new Intl.NumberFormat("en-IN", { maximumFractionDigits: 2 });
 const amount = (n) => (n == null ? "—" : "₹" + fmt.format(n));
 function Overview({ b, summary }) {
+  const {t}=useLanguage();
   const live = b.invoices.filter((i) => i.status !== "cancelled");
   const sales = live.filter((i) => i.direction === "sales");
   const cards = [
@@ -90,9 +92,9 @@ function Overview({ b, summary }) {
   return (
     <section className="dash-kpis" aria-label="Company totals">
       {cards.map(([label, value, Glyph, path]) => (
-        <Link key={label} to={path} title={label + " · " + value}>
+        <Link key={label} to={path} title={t(label) + " · " + value}>
           <div className="metric-heading">
-            <span>{label}</span>
+            <span>{t(label)}</span>
             <Glyph size={16} aria-hidden="true" />
           </div>
           <strong
@@ -210,6 +212,7 @@ function Comparison({ b, months, change }) {
   );
 }
 export default function Dashboard() {
+  const {t}=useLanguage();
   const { activeCompanyId, loading } = useCompany();
   const { prefs, change } = useContext(Preferences);
   const b = useBook();
@@ -271,7 +274,7 @@ export default function Dashboard() {
                 aria-pressed={chart === i}
                 onClick={() => choose(i)}
               >
-                {name}
+                {t(name)}
               </button>
             ))}
           </div>
@@ -283,15 +286,15 @@ export default function Dashboard() {
           )}
         </section>
         <section className="dash-box snapshot">
-          <h2>Business snapshot</h2>
+          <h2>{t("Business snapshot")}</h2>
           {books?.cid === activeCompanyId && (
             <Metrics
               values={[
-                ["Net profit · FY to date", amount(books.net), "/financials"],
-                ["Stock value", amount(books.stock), "/inventory"],
-                ["Batches to reorder", books.low, "/inventory"],
+                [t("Net profit · FY to date"), amount(books.net), "/financials"],
+                [t("Stock value"), amount(books.stock), "/inventory"],
+                [t("Batches to reorder"), books.low, "/inventory"],
                 [
-                  "Unmatched statement rows",
+                  t("Unmatched statement rows"),
                   books.pending,
                   "/bank-reconciliation",
                 ],
@@ -304,13 +307,13 @@ export default function Dashboard() {
       <div className={"dash-lower " + (prefs.deadlines ? "" : "dash-wide")}>
         <section className="dash-box">
           <div className="dash-head">
-            <h2>Recent invoices</h2>
+            <h2>{t("Recent invoices")}</h2>
             <Link to="/invoices">
-              View all <ArrowRight size={15} />
+              {t("View all")} <ArrowRight size={15} />
             </Link>
           </div>
           <Grid
-            labels={["Invoice", "Party", "Date", "Total", "Status"]}
+            labels={["Invoice", "Party", "Date", "Total", "Status"].map(t)}
             rows={b.invoices.slice(0, prefs.count).map((i) => [
               <Link to={"/invoices/" + i.id}>{i.invoice_number}</Link>,
               i.party_name,
@@ -328,9 +331,9 @@ export default function Dashboard() {
         {prefs.deadlines && (
           <section className="dash-box">
             <div className="dash-head">
-              <h2>GST deadlines</h2>
+              <h2>{t("GST deadlines")}</h2>
               <Link to="/compliance">
-                Calendar <ArrowRight size={15} />
+                {t("Calendar")} <ArrowRight size={15} />
               </Link>
             </div>
             {deadlines?.length ? (
