@@ -29,3 +29,4 @@ import './compact.css'
 import './workspace.css'
 
 import './workspace-theme.css'
+import './smart-sidebar.css'

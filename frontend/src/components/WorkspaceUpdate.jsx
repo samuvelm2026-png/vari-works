@@ -15,7 +15,7 @@ import { useAuth } from "../context/AuthContext";
 import { useBook } from "../business/shared";
 import { api } from "../api/client";
 
-export function Jump({ groups, admin, expand }) {
+export function Jump({ groups, admin, onChoose }) {
   const [q, set] = useState(""),
     [open, toggle] = useState(false),
     [idx, focus] = useState(0);
@@ -38,13 +38,6 @@ export function Jump({ groups, admin, expand }) {
       ["Plan & usage", "/settings?tab=3"],
     ].map(([label, to]) => ({ label, to, group: "Shortcuts" })),
   );
-  for (const g of groups.slice(1))
-    list.push({
-      label: g.label,
-      group: "Open section",
-      section: true,
-      to: "group-" + g.label,
-    });
   const rank = ({ label, group }) => {
     const s = label.toLowerCase();
     return s === key
@@ -68,8 +61,8 @@ export function Jump({ groups, admin, expand }) {
       focus(0);
       toggle(false);
       input.current.blur();
-      if (i.section) expand(i.label);
-      else nav(i.to);
+      onChoose();
+      nav(i.to);
     }
   }
   useEffect(() => {
@@ -78,17 +71,6 @@ export function Jump({ groups, admin, expand }) {
         .getElementById("jump-" + idx)
         ?.scrollIntoView({ block: "nearest" });
   }, [open, idx, q]);
-  useEffect(() => {
-    function shortcut(e) {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
-        e.preventDefault();
-        input.current.focus();
-        toggle(true);
-      }
-    }
-    window.addEventListener("keydown", shortcut);
-    return () => window.removeEventListener("keydown", shortcut);
-  }, []);
   return (
     <div className="jumpBox">
       <Search size={17} />
@@ -103,7 +85,7 @@ export function Jump({ groups, admin, expand }) {
         value={q}
         onFocus={() => toggle(true)}
         onClick={() => toggle(true)}
-        onBlur={() => toggle(false)}
+        autoFocus
         onChange={(e) => {
           set(e.target.value);
           focus(0);
@@ -111,7 +93,7 @@ export function Jump({ groups, admin, expand }) {
         }}
         onKeyDown={(e) => {
           if (e.key === "Escape") input.current.blur();
-          if (e.key === "Enter" && open) go(matches[idx]);
+          if (e.key === "Enter" && open) { e.preventDefault(); go(matches[idx]); }
           if (["ArrowDown", "ArrowUp"].includes(e.key)) {
             e.preventDefault();
             toggle(true);
