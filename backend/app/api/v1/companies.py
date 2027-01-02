@@ -72,7 +72,16 @@ async def list_companies(
         pattern = f"%{search}%"
         stmt = stmt.where(or_(Company.legal_name.ilike(pattern), Company.gstin.ilike(pattern)))
     result = await db.execute(stmt)
-    return result.scalars().all()
+    companies = result.scalars().all()
+    from app.core.config import settings
+    if settings.APP_ENV == "local-switch":
+        from sqlalchemy import text
+        sources = dict((str(cid), label) for cid, label in
+                       (await db.execute(text("SELECT cid, label FROM vw_local_sources"))).all())
+        for company in companies:
+            company.local_source = sources.get(str(company.id))
+        companies.sort(key=lambda company: company.local_source is not None)
+    return companies
 
 
 @router.get("/{company_id}", response_model=CompanyResponse)

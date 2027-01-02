@@ -1,4 +1,3 @@
-import {useLanguage} from "../locale/Language";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Link, useLocation } from "react-router-dom";
@@ -71,12 +70,11 @@ function Modal({ children, label, close, className }) {
     >
       {children}
     </dialog>,
-    document.body,
+    document.querySelector("[data-theme]") || document.body,
   );
 }
 
 function Editor({ mode, items, sections, initial, save, close, error }) {
-  const {t}=useLanguage();
   const [history, record] = useState([initial]);
   const [query, filter] = useState("");
   const [preview, show] = useState(false);
@@ -96,7 +94,7 @@ function Editor({ mode, items, sections, initial, save, close, error }) {
       items: g.items.filter(
         (i) =>
           i.to !== "/" &&
-          (g.label + " " + i.label+" "+t(i.label)).toLowerCase().includes(search),
+          (g.label + " " + i.label).toLowerCase().includes(search),
       ),
     }))
     .filter((g) => g.items.length);
@@ -109,7 +107,7 @@ function Editor({ mode, items, sections, initial, save, close, error }) {
             <Glyph item={items.get("/")} />
             Dashboard
           </div>
-          <strong className="sl-label">{t(mode)}</strong>
+          <strong className="sl-label">{mode}</strong>
           <div className="sl-order">
             {pages.map((path, i) => {
               const item = items.get(path);
@@ -134,7 +132,7 @@ function Editor({ mode, items, sections, initial, save, close, error }) {
                   data-moving={moving === path}
                 >
                   <Glyph item={item} />
-                  <span>{t(item.label)}</span>
+                  <span>{item.label}</span>
                   <button
                     aria-label={"Move " + item.label + " up"}
                     disabled={!i}
@@ -190,7 +188,7 @@ function Editor({ mode, items, sections, initial, save, close, error }) {
           <div className="sl-choices">
             {visible.map((g) => (
               <section key={g.label}>
-                <h3 className="sl-label">{t(g.label)}</h3>
+                <h3 className="sl-label">{g.label}</h3>
                 {g.items.map((item) => {
                   const on = pages.includes(item.to);
                   return (
@@ -207,7 +205,7 @@ function Editor({ mode, items, sections, initial, save, close, error }) {
                       }
                     >
                       <Glyph item={item} />
-                      {t(item.label)}
+                      {item.label}
                       <i />
                     </button>
                   );
@@ -244,7 +242,6 @@ export default function SmartSidebar({
   allSections,
   active,
 }) {
-  const {t}=useLanguage();
   const groups = sections.map((g) => ({
     ...g,
     items: g.items.filter((i) => !i.adminOnly || user.is_admin),
@@ -270,8 +267,13 @@ export default function SmartSidebar({
         show("search");
       }
     }
+    const jump = () => show("search");
+    window.addEventListener("vw:jump", jump);
     window.addEventListener("keydown", search);
-    return () => window.removeEventListener("keydown", search);
+    return () => {
+      window.removeEventListener("vw:jump", jump);
+      window.removeEventListener("keydown", search);
+    };
   }, []);
   function commit(next) {
     try {
@@ -295,14 +297,14 @@ export default function SmartSidebar({
       <Link
         key={path}
         to={path}
-        title={t(item.label)}
-        aria-label={t(item.label)}
+        title={item.label}
+        aria-label={item.label}
         aria-current={path === "/" + active ? "page" : undefined}
         onClick={close}
         className="sl-link"
       >
         <Glyph item={item} />
-        {!compact && t(item.label)}
+        {!compact && item.label}
       </Link>
     );
   };
@@ -313,7 +315,7 @@ export default function SmartSidebar({
       onClick={() => show("edit")}
     >
       <SlidersHorizontal size={16} />
-      {!compact && t("Customize")}
+      {!compact && "Customize"}
     </button>
   );
   const find = (
@@ -381,7 +383,7 @@ export default function SmartSidebar({
             )}
           </div>
           <div className="sl-controls">
-            <b>{t("My layouts")}</b>
+            <b>My layouts</b>
             {find}
             {customize}
           </div>
@@ -392,13 +394,13 @@ export default function SmartSidebar({
                 aria-pressed={m === mode}
                 onClick={() => commit({ ...layouts, mode: m })}
               >
-                {t(m)}
+                {m}
               </button>
             ))}
           </div>
           <nav aria-label="Main" className="sl-list">
             {link("/")}
-            <div className="sl-label">{t(mode)}</div>
+            <div className="sl-label">{mode}</div>
             {pages.map(link)}
             {!pages.length && (
               <button onClick={() => show("edit")}>Choose pages</button>

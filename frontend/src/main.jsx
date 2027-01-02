@@ -30,4 +30,4 @@ import './workspace.css'
 
 import './workspace-theme.css'
 import './smart-sidebar.css'
-import './locale/updates.css'
+import './workspace-updates.css'

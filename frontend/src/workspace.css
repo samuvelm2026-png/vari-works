@@ -109,10 +109,10 @@
 .dash-home .dash-box {
   padding: 14px 16px;
 }
-.dash-home .dash-kpis a {
+.dash-home .dash-kpis article {
   padding: 10px;
 }
-.dash-home .dash-kpis a > div {
+.dash-home .dash-kpis article > div {
   margin-bottom: 5px;
 }
 .dash-home .dash-kpis svg:first-child {
@@ -449,10 +449,10 @@
     gap: 7px;
     padding-top: 3px;
   }
-  .dash-home .dash-kpis a {
+  .dash-home .dash-kpis article {
     padding: 6px 8px;
   }
-  .dash-home .dash-kpis a > div {
+  .dash-home .dash-kpis article > div {
     margin-bottom: 1px;
   }
   .dash-home .dash-box {

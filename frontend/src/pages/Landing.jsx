@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect, useLayoutEffect } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -232,7 +232,8 @@ export default function Landing({ signup = false, options, children }) {
       window.removeEventListener("resize", update);
     };
   }, []);
-  const destination = signup ? "/login" : "/register";
+  const location = useLocation();
+  const destination = signup ? "/signin" : "/register";
   const label = signup ? "Sign in" : "Create account";
   return (
     <div className="vw-login" ref={page}>
@@ -249,10 +250,17 @@ export default function Landing({ signup = false, options, children }) {
               </button>
             ))}
           </nav>
-          <Link className="vl-register" to={destination}>
-            {label}
-            <ArrowUpRight size={17} />
-          </Link>
+          <div className="accessLinks">
+            {!signup && (
+              <Link className="signLink" state={location.state} to="/signin">
+                Sign in
+              </Link>
+            )}
+            <Link className="vl-register" to={destination}>
+              {label}
+              <ArrowUpRight size={17} />
+            </Link>
+          </div>
           <button
             className="vl-menu"
             aria-label="Menu"
@@ -264,7 +272,11 @@ export default function Landing({ signup = false, options, children }) {
       </header>
       <main>
         <div id="intro">
-          <div className="vl-wrap vl-intro">
+          <div
+            className={
+              signup ? "vl-wrap vl-intro" : "vl-wrap vl-intro centeredIntro"
+            }
+          >
             <div className="vl-hero">
               <div className="vl-eye">
                 <ReceiptIndianRupee size={18} /> GST billing &amp; accounting
@@ -288,29 +300,14 @@ export default function Landing({ signup = false, options, children }) {
                 ))}
               </div>
             </div>
-            {children(show)}
+            {children?.(show)}
           </div>
         </div>
         <Tour show={show} mail={options.mail} />
-        <section className="vl-cta">
-          <div className="vl-wrap">
-            <h2>Ready to send your first invoice?</h2>
-            {signup ? (
-              <button onClick={() => jump("Home")}>
-                Create account <ArrowRight />
-              </button>
-            ) : (
-              <Link to="/register">
-                Create account <ArrowRight />
-              </Link>
-            )}
-          </div>
-        </section>
       </main>
       <footer>
         <div className="vl-bar">
-          <span>© {new Date().getFullYear()} VariWorks</span>
-          <Link to={destination}>{label}</Link>
+          <span style={{ marginRight: "auto" }}>VariWorks</span>
           <button onClick={() => show("Help centre")}>Help centre</button>
           {Object.entries(legal).map(([title, url]) =>
             url ? (
@@ -323,7 +320,6 @@ export default function Landing({ signup = false, options, children }) {
               </button>
             ),
           )}
-          <Link to="/admin/login">Admin sign in</Link>
         </div>
       </footer>
       <dialog

@@ -1,7 +1,6 @@
-import {useLanguage} from "../locale/Language";
 import { Trends } from "../business/InvoiceTrend";
 import { api } from "../api/client";
-import { Metrics } from "../business/shared";
+import { ChartColumnIncreasing, Layers, Box, FileText } from "lucide-react";
 import Skeleton from "../components/ui/Skeleton";
 import { useContext, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
@@ -25,29 +24,61 @@ import "./dashboard.css";
 
 const fmt = new Intl.NumberFormat("en-IN", { maximumFractionDigits: 2 });
 const amount = (n) => (n == null ? "—" : "₹" + fmt.format(n));
+const monthLabel = new Intl.DateTimeFormat("en-GB", { month: "short", timeZone: "UTC" });
+
+function DeadlineRow({ item }) {
+  const iso = item.due_date;
+  const date = new Date(iso + "T00:00:00Z");
+  const valid = Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === iso;
+  const month = valid ? monthLabel.format(date) : "";
+  const day = valid ? date.getUTCDate() : "";
+  return (
+    <Link className="dash-due" to="/compliance">
+      {valid && (
+        <span className="deadline-icon" aria-hidden="true">
+          <b>{day}</b>
+          <small>{month}</small>
+        </span>
+      )}
+      <strong>{item.return_type}</strong>
+      {valid ? (
+        <time dateTime={iso}>{day} {month} {date.getUTCFullYear()}</time>
+      ) : (
+        <span>Date unavailable</span>
+      )}
+    </Link>
+  );
+}
+
+function SnapshotMetrics({ books }) {
+  const rows = [
+    [ChartColumnIncreasing, "Net profit · FY to date", amount(books.net), "/financials"],
+    [Layers, "Stock value", amount(books.stock), "/inventory"],
+    [Box, "Batches to reorder", books.low, "/inventory"],
+    [FileText, "Unmatched statement rows", books.pending, "/bank-reconciliation"],
+  ];
+  return (
+    <div className="vw-metrics">
+      {rows.map(([Icon, label, value, path]) => (
+        <Link key={label} to={path}>
+          <span>
+            <Icon className="snapshot-icon" aria-hidden="true" size={20} strokeWidth={1.8} />
+            {label}
+          </span>
+          <strong>{value}</strong>
+        </Link>
+      ))}
+    </div>
+  );
+}
+
 function Overview({ b, summary }) {
-  const {t}=useLanguage();
   const live = b.invoices.filter((i) => i.status !== "cancelled");
   const sales = live.filter((i) => i.direction === "sales");
   const cards = [
-    [
-      "Total sales",
-      amount(sum(sales, (i) => i.grand_total)),
-      TrendingUp,
-      "/invoices?direction=sales",
-    ],
-    [
-      "Received, net",
-      amount(sum(sales, (i) => i.paid)),
-      Wallet,
-      "/collections",
-    ],
-    [
-      "Receivables",
-      amount(sum(sales, (i) => i.open)),
-      Clock3,
-      "/collections?view=Open",
-    ],
+    ["Total sales", amount(sum(sales, (i) => i.grand_total)), TrendingUp],
+    ["Received, net", amount(sum(sales, (i) => i.paid)), Wallet],
+    ["Receivables", amount(sum(sales, (i) => i.open)), Clock3],
     [
       "Overdue",
       amount(
@@ -57,7 +88,6 @@ function Overview({ b, summary }) {
         ),
       ),
       AlarmClock,
-      "/collections?view=Overdue",
     ],
     [
       "Total expenses",
@@ -68,33 +98,21 @@ function Overview({ b, summary }) {
         ),
       ),
       Receipt,
-      "/expenses",
     ],
     [
       "Total invoices",
       fmt.format(summary?.total_invoices ?? live.length),
       Files,
-      "/invoices",
     ],
-    [
-      "CGST collected",
-      amount(summary?.tax_distribution?.cgst),
-      Landmark,
-      "/reports",
-    ],
-    [
-      "IGST collected",
-      amount(summary?.tax_distribution?.igst),
-      Percent,
-      "/reports",
-    ],
+    ["CGST collected", amount(summary?.tax_distribution?.cgst), Landmark],
+    ["IGST collected", amount(summary?.tax_distribution?.igst), Percent],
   ];
   return (
     <section className="dash-kpis" aria-label="Company totals">
-      {cards.map(([label, value, Glyph, path]) => (
-        <Link key={label} to={path} title={t(label) + " · " + value}>
+      {cards.map(([label, value, Glyph]) => (
+        <article key={label}>
           <div className="metric-heading">
-            <span>{t(label)}</span>
+            <span>{label}</span>
             <Glyph size={16} aria-hidden="true" />
           </div>
           <strong
@@ -102,7 +120,7 @@ function Overview({ b, summary }) {
           >
             {value}
           </strong>
-        </Link>
+        </article>
       ))}
     </section>
   );
@@ -212,7 +230,6 @@ function Comparison({ b, months, change }) {
   );
 }
 export default function Dashboard() {
-  const {t}=useLanguage();
   const { activeCompanyId, loading } = useCompany();
   const { prefs, change } = useContext(Preferences);
   const b = useBook();
@@ -274,7 +291,7 @@ export default function Dashboard() {
                 aria-pressed={chart === i}
                 onClick={() => choose(i)}
               >
-                {t(name)}
+                {name}
               </button>
             ))}
           </div>
@@ -286,20 +303,9 @@ export default function Dashboard() {
           )}
         </section>
         <section className="dash-box snapshot">
-          <h2>{t("Business snapshot")}</h2>
+          <h2>Business snapshot</h2>
           {books?.cid === activeCompanyId && (
-            <Metrics
-              values={[
-                [t("Net profit · FY to date"), amount(books.net), "/financials"],
-                [t("Stock value"), amount(books.stock), "/inventory"],
-                [t("Batches to reorder"), books.low, "/inventory"],
-                [
-                  t("Unmatched statement rows"),
-                  books.pending,
-                  "/bank-reconciliation",
-                ],
-              ]}
-            />
+            <SnapshotMetrics books={books} />
           )}
           {!books && <Link to="/financials">Open financial reports →</Link>}
         </section>
@@ -307,23 +313,29 @@ export default function Dashboard() {
       <div className={"dash-lower " + (prefs.deadlines ? "" : "dash-wide")}>
         <section className="dash-box">
           <div className="dash-head">
-            <h2>{t("Recent invoices")}</h2>
+            <h2>Recent invoices</h2>
             <Link to="/invoices">
-              {t("View all")} <ArrowRight size={15} />
+              View all <ArrowRight size={15} />
             </Link>
           </div>
           <Grid
-            labels={["Invoice", "Party", "Date", "Total", "Status"].map(t)}
+            labels={["Invoice", "Party", "Date", "Total", "Status"]}
             rows={b.invoices.slice(0, prefs.count).map((i) => [
               <Link to={"/invoices/" + i.id}>{i.invoice_number}</Link>,
               i.party_name,
               i.invoice_date,
               amount(i.grand_total),
-              b.write && i.open>0 && !["draft","cancelled"].includes(i.status)
-              ? <Link to={"/invoices/"+i.id+"?record=1"}>{i.stage} · {i.direction==="purchase"?"Pay":"Collect"} ↗</Link>
-              : <span className="dash-status" data-stage={i.stage}>
-                {i.stage}
-              </span>,
+              b.write &&
+              i.open > 0 &&
+              !["draft", "cancelled"].includes(i.status) ? (
+                <Link to={"/invoices/" + i.id + "?record=1"}>
+                  {i.stage} · {i.direction === "purchase" ? "Pay" : "Collect"} ↗
+                </Link>
+              ) : (
+                <span className="dash-status" data-stage={i.stage}>
+                  {i.stage}
+                </span>
+              ),
             ])}
             empty="No invoices yet."
           />
@@ -331,17 +343,14 @@ export default function Dashboard() {
         {prefs.deadlines && (
           <section className="dash-box">
             <div className="dash-head">
-              <h2>{t("GST deadlines")}</h2>
+              <h2>GST deadlines</h2>
               <Link to="/compliance">
-                {t("Calendar")} <ArrowRight size={15} />
+                Calendar <ArrowRight size={15} />
               </Link>
             </div>
             {deadlines?.length ? (
               deadlines.slice(0, 4).map((d, i) => (
-                <Link className="dash-due" key={i} to="/compliance">
-                  <strong>{d.return_type}</strong>
-                  <span>{d.due_date}</span>
-                </Link>
+                <DeadlineRow key={d.return_type + "-" + i} item={d} />
               ))
             ) : (
               <p className="dash-empty">

@@ -3632,6 +3632,62 @@
         }
       }
     },
+    "/api/v1/workspace/notifications/read": {
+      "post": {
+        "tags": [
+          "platform operations"
+        ],
+        "summary": "Mark Read",
+        "operationId": "mark_read_api_v1_workspace_notifications_read_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-Company-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "X-Company-Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReadNotices"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/auth/options": {
       "get": {
         "tags": [
@@ -8034,6 +8090,18 @@
       },
       "ProfileEdit": {
         "properties": {
+          "location": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location"
+          },
           "full_name": {
             "type": "string",
             "maxLength": 100,
@@ -8053,6 +8121,24 @@
           "full_name"
         ],
         "title": "ProfileEdit"
+      },
+      "ReadNotices": {
+        "properties": {
+          "keys": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 500,
+            "minItems": 1,
+            "title": "Keys"
+          }
+        },
+        "type": "object",
+        "required": [
+          "keys"
+        ],
+        "title": "ReadNotices"
       },
       "RefreshRequest": {
         "properties": {
@@ -8359,6 +8445,17 @@
       },
       "UserResponse": {
         "properties": {
+          "location": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location"
+          },
           "phone_number": {
             "anyOf": [
               {

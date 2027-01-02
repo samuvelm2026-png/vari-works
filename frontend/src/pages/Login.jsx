@@ -4,6 +4,7 @@ import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { ErrorBanner } from "../components/ui/Primitives";
 import { Mail, LockKeyhole, Eye, EyeOff, ArrowRight } from "lucide-react";
+import logo from "../assets/logo.png";
 import Landing from "./Landing";
 
 export default function Login() {
@@ -38,12 +39,29 @@ export default function Login() {
     }
   };
 
+  if (location.pathname === "/login") return <Landing options={options} />;
   return (
-    <Landing options={options}>
-      {() => (
+    <div className="vw-login split">
+      <aside>
+        <Link to="/login">
+          <img src={logo} alt="" />
+          VariWorks
+        </Link>
+        <div>
+          <small>GST BILLING & ACCOUNTING</small>
+          <h1>
+            Welcome back
+            <br />
+            to <em>VariWorks.</em>
+          </h1>
+          <p>Send invoices, check payments and keep your books up to date.</p>
+        </div>
+        <Link to="/login">← Back to home</Link>
+      </aside>
+      <article>
         <section className="vl-card" aria-labelledby="login-heading">
-          <h2 id="login-heading">Welcome back</h2>
-          <p>Sign in to your VariWorks workspace.</p>
+          <h2 id="login-heading">Sign in</h2>
+          {options.local_demo ? <button type="button" className="btn-secondary my-3" onClick={() => setForm({email: "studio@example.com", password: "NilaDemo#27"})}>Fill local demo login</button> : <p>Continue to your VariWorks workspace.</p>}
           <ErrorBanner message={error} />
           <form onSubmit={handleSubmit}>
             <label htmlFor="vl-email">Email address</label>
@@ -88,7 +106,9 @@ export default function Login() {
                 />
                 Remember me
               </label>
-              <Link to="/forgot-password" state={{ email: form.email }}>Forgot password?</Link>
+              <Link to="/forgot-password" state={{ email: form.email }}>
+                Forgot password?
+              </Link>
             </div>
             <button
               className="vl-submit"
@@ -99,12 +119,14 @@ export default function Login() {
               {submitting ? "Signing in…" : "Sign in"} <ArrowRight />
             </button>
           </form>
-          <AccountExtras options={options} remember={rememberMe} />
+          {options.google_client_id && (
+            <AccountExtras options={options} remember={rememberMe} />
+          )}
           <div className="vl-new">
             New to VariWorks? <Link to="/register">Create account</Link>
           </div>
         </section>
-      )}
-    </Landing>
+      </article>
+    </div>
   );
 }

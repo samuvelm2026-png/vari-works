@@ -1,3 +1,5 @@
+**Start with [SWITCH.md](SWITCH.md) and Setup-Switch.cmd for account and company switching.**
+
 <<<<<<< HEAD
 # VARI Works Backend
 

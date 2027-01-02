@@ -248,7 +248,7 @@ function Editor({ b, k, row, close }) {
           const [key, label, type = "text"] = s.split(":"),
             required = !label.endsWith("?"),
             change = (e) => setField(key, e.target.value);
-          if (["upi","mcc"].includes(key) && !b.owner) return null;
+          if (["upi", "mcc"].includes(key) && !b.owner) return null;
           const options =
             type === "states"
               ? Object.entries(GST_STATES)
@@ -394,11 +394,18 @@ function Editor({ b, k, row, close }) {
 export function Preview({ r }) {
   const d = r.data,
     p = d.invoice;
+  if (!p || !d.details || !Array.isArray(p.line_items))
+    return (
+      <div className="vw-panel">
+        <b>{d.name || p?.party_name}</b>
+        <p>Full order details unavailable.</p>
+      </div>
+    );
   return (
     <div className="vw-panel">
       <div className="vw-bar">
         <h2>
-          {names[r.kind]} · {r.id.slice(0, 8)}
+          {names[r.kind]} · {String(r.id).slice(0, 8)}
         </h2>
         <button
           className="btn-secondary print:hidden"
@@ -436,7 +443,7 @@ export function Preview({ r }) {
   );
 }
 function Statement({ b, r }) {
-  const rows = b.invoices.filter((i) => i.billing.contact === r.id);
+  const rows = b.invoices.filter((i) => i.billing?.contact === r.id);
   const [open, set] = useState(false);
   return (
     <div className="vw-panel">
@@ -486,9 +493,16 @@ function Statement({ b, r }) {
             i.status === "cancelled" ? "Cancelled" : money(i.grand_total),
             money(i.paid),
             money(i.credit),
-            b.write && i.open>0 && !["draft","cancelled"].includes(i.status)
-              ? <Link to={"/invoices/"+i.id+"?record=1"}>{money(i.open)} · {i.direction==="purchase"?"Pay":"Collect"} ↗</Link>
-              : money(i.open),
+            b.write &&
+            i.open > 0 &&
+            !["draft", "cancelled"].includes(i.status) ? (
+              <Link to={"/invoices/" + i.id + "?record=1"}>
+                {money(i.open)} ·{" "}
+                {i.direction === "purchase" ? "Pay" : "Collect"} ↗
+              </Link>
+            ) : (
+              money(i.open)
+            ),
           ])}
       />
       <strong>Outstanding {money(sum(rows, (i) => i.open))}</strong>
@@ -516,7 +530,9 @@ export default function Records({ b, k }) {
     [edit, setEdit] = useState(
       location.search.includes("new=1") && !docs.includes(k) ? {} : null,
     ),
-    [view, setView] = useState(()=>k==="quotes"?new URLSearchParams(location.search).get("view"):null),
+    [view, setView] = useState(() =>
+      k === "quotes" ? new URLSearchParams(location.search).get("view") : null,
+    ),
     [week, setWeek] = useState("");
   const item = b.find(view);
   function editor(r) {
@@ -530,8 +546,9 @@ export default function Records({ b, k }) {
     nav("/invoices/new", {
       state: {
         company: b.cid,
-        kind: mode === "proforma" ? "proformas" : mode === "convert" ? "issue" : k,
-        source: ["convert","proforma"].includes(mode) ? r.id : null,
+        kind:
+          mode === "proforma" ? "proformas" : mode === "convert" ? "issue" : k,
+        source: ["convert", "proforma"].includes(mode) ? r.id : null,
         editId: mode === "edit" ? r.id : null,
         doc: d.invoice ? d : null,
         sourceKind: k,
@@ -546,7 +563,12 @@ export default function Records({ b, k }) {
   }, []);
   const rows = b.list(k).filter(
     (r) =>
-      JSON.stringify({ ...r.data, receipt: null, logo: null, status: r.state })
+      JSON.stringify({
+        ...r.data,
+        receipt: null,
+        logo: null,
+        status: r.state,
+      })
         .toLowerCase()
         .includes(q.toLowerCase()) &&
       (!week ||
@@ -593,72 +615,76 @@ export default function Records({ b, k }) {
     ];
   });
   const createAction = b.write && (
-            <button
-              className="btn-primary"
-              onClick={() =>
-                docs.includes(k)
-                  ? launch()
-                  : editor(k === "branding" ? b.list(k)[0] || {} : {})
-              }
-            >
-              <Plus size={17} />
-              {k === "branding" && b.list(k).length ? "Edit" : "New"}{" "}
-              {singular[k]}
-            </button>
-          );
+    <button
+      className="btn-primary"
+      onClick={() =>
+        docs.includes(k)
+          ? launch()
+          : editor(k === "branding" ? b.list(k)[0] || {} : {})
+      }
+    >
+      <Plus size={17} />
+      {k === "branding" && b.list(k).length ? "Edit" : "New"} {singular[k]}
+    </button>
+  );
   const inlineActions = !["customers", "drafts"].includes(k);
   return (
     <>
-      {inlineActions ? <h1>{names[k]}</h1> : (
-      <div className="vw-bar">
+      {inlineActions ? (
         <h1>{names[k]}</h1>
-        {k === "customers" && (
-          <Link className="btn-secondary sm:mr-auto" to="/insights?tab=Customers">
-            View customer report →
-          </Link>
-        )}
-        <div className="flex gap-2 flex-wrap">
+      ) : (
+        <div className="vw-bar">
+          <h1>{names[k]}</h1>
           {k === "customers" && (
-            <>
-              <button
-                className="btn-secondary"
-                onClick={() =>
-                  csv("customers", [
-                    [
-                      "Name",
-                      "Phone",
-                      "Email",
-                      "GSTIN",
-                      "Address",
-                      "State",
-                      "Tags",
-                    ],
-                    ...b
-                      .list("customers")
-                      .map(({ data: d }) => [
-                        d.name,
-                        d.phone,
-                        d.email,
-                        d.gstin,
-                        d.address,
-                        d.state,
-                        d.tags,
-                      ]),
-                  ])
-                }
-              >
-                Export all CSV
-              </button>
-              {b.write && (
-                <Link className="btn-secondary" to="/invoices/new">
-                  New invoice
-                </Link>
-              )}
-            </>
+            <Link
+              className="btn-secondary sm:mr-auto"
+              to="/insights?tab=Customers"
+            >
+              View customer report →
+            </Link>
           )}
-          {createAction}
+          <div className="flex gap-2 flex-wrap">
+            {k === "customers" && (
+              <>
+                <button
+                  className="btn-secondary"
+                  onClick={() =>
+                    csv("customers", [
+                      [
+                        "Name",
+                        "Phone",
+                        "Email",
+                        "GSTIN",
+                        "Address",
+                        "State",
+                        "Tags",
+                      ],
+                      ...b
+                        .list("customers")
+                        .map(({ data: d }) => [
+                          d.name,
+                          d.phone,
+                          d.email,
+                          d.gstin,
+                          d.address,
+                          d.state,
+                          d.tags,
+                        ]),
+                    ])
+                  }
+                >
+                  Export all CSV
+                </button>
+                {b.write && (
+                  <Link className="btn-secondary" to="/invoices/new">
+                    New invoice
+                  </Link>
+                )}
+              </>
+            )}
+            {createAction}
+          </div>
         </div>
-      </div>
       )}
       {edit && b.write ? (
         <Editor
@@ -672,7 +698,14 @@ export default function Records({ b, k }) {
           }}
         />
       ) : (
-        <Alert text={b.error} />
+        <Alert
+          text={
+            b.error ||
+            (b.invalidRecords?.some((r) => r?.kind === k)
+              ? "Some records have incomplete data and cannot be displayed."
+              : "")
+          }
+        />
       )}
       {item && (
         <div>
@@ -725,176 +758,193 @@ export default function Records({ b, k }) {
           </strong>
         </div>
       )}
-      <div className={inlineActions ? "vw-panel list-panel" : "vw-panel"}>
-        <div className={inlineActions ? "vw-bar list-toolbar" : "vw-bar"}>
-          <Finder value={q} set={search} />
-          {["vendors","quotes"].includes(k) && (
-            <Link className="btn-secondary" to={"/insights?tab=" + k[0].toUpperCase() + k.slice(1)}>
-              View {k} report →
-            </Link>
-          )}
-          <div className="list-buttons">
-          {k === "recurring" && createAction}
-          <button
-            className="btn-secondary"
-            onClick={() =>
-              k === "customers"
-                ? csv(k, [
-                    [
-                      "Name",
-                      "Phone",
-                      "Email",
-                      "GSTIN",
-                      "Address",
-                      "State",
-                      "Tags",
-                    ],
-                    ...rows.map(({ data: d }) => [
-                      d.name,
-                      d.phone,
-                      d.email,
-                      d.gstin,
-                      d.address,
-                      d.state,
-                      d.tags,
-                    ]),
-                  ])
-                : csv(k, [["Name", "Details", "Value", "State"], ...table])
-            }
-          >
-            {k === "customers" ? "Export filtered CSV" : "Export CSV"}
-          </button>
-          {inlineActions && k !== "recurring" && createAction}
-          </div>
-        </div>
-        <Grid
-          labels={[
-            "Name",
-            "Details",
-            ["customers", "vendors"].includes(k)
-              ? "GSTIN"
-              : k === "projects"
-                ? "Budget"
-                : "Value",
-            "Status",
-            "Actions",
-          ]}
-          empty={
-            q
-              ? "No matches."
-              : "No " +
-                names[k].toLowerCase() +
-                " yet. Use the button above to get started."
-          }
-          rows={rows.map((r, i) => [
-            ...table[i],
-            <div className="vw-links">
-              <button
-                onClick={() => {
-                  editor(null);
-                  setView(r.id);
-                }}
+      {!(edit && b.write) && (
+        <div className={inlineActions ? "vw-panel list-panel" : "vw-panel"}>
+          <div className={inlineActions ? "vw-bar list-toolbar" : "vw-bar"}>
+            <Finder value={q} set={search} />
+            {["vendors", "quotes"].includes(k) && (
+              <Link
+                className="btn-secondary"
+                to={"/insights?tab=" + k[0].toUpperCase() + k.slice(1)}
               >
-                View
+                View {k} report →
+              </Link>
+            )}
+            <div className="list-buttons">
+              {k === "recurring" && createAction}
+              <button
+                className="btn-secondary"
+                onClick={() =>
+                  k === "customers"
+                    ? csv(k, [
+                        [
+                          "Name",
+                          "Phone",
+                          "Email",
+                          "GSTIN",
+                          "Address",
+                          "State",
+                          "Tags",
+                        ],
+                        ...rows.map(({ data: d }) => [
+                          d.name,
+                          d.phone,
+                          d.email,
+                          d.gstin,
+                          d.address,
+                          d.state,
+                          d.tags,
+                        ]),
+                      ])
+                    : csv(k, [["Name", "Details", "Value", "State"], ...table])
+                }
+              >
+                {k === "customers" ? "Export filtered CSV" : "Export CSV"}
               </button>
-              {r.data.proforma_id && <Link to={"/proformas?id="+r.data.proforma_id}>View proforma</Link>}
-              {r.data.invoice_id && (
-                <Link to={"/invoices/" + r.data.invoice_id}>Invoice</Link>
-              )}
-              {b.write && (
-                <>
-                  {["Draft", "Active"].includes(r.state) &&
-                    k !== "recurring" && (
+              {inlineActions && k !== "recurring" && createAction}
+            </div>
+          </div>
+          <Grid
+            labels={[
+              "Name",
+              "Details",
+              ["customers", "vendors"].includes(k)
+                ? "GSTIN"
+                : k === "projects"
+                  ? "Budget"
+                  : "Value",
+              "Status",
+              "Actions",
+            ]}
+            empty={
+              q
+                ? "No matches."
+                : "No " +
+                  names[k].toLowerCase() +
+                  " yet. Use the button above to get started."
+            }
+            rows={rows.map((r, i) => [
+              ...table[i],
+              <div className="vw-links">
+                <button
+                  onClick={() => {
+                    editor(null);
+                    setView(r.id);
+                  }}
+                >
+                  View
+                </button>
+                {r.data.proforma_id && (
+                  <Link to={"/proformas?id=" + r.data.proforma_id}>
+                    View proforma
+                  </Link>
+                )}
+                {r.data.invoice_id && (
+                  <Link to={"/invoices/" + r.data.invoice_id}>Invoice</Link>
+                )}
+                {b.write && (
+                  <>
+                    {["Draft", "Active"].includes(r.state) &&
+                      k !== "recurring" && (
+                        <button
+                          onClick={() =>
+                            docs.includes(k) ? launch(r, "edit") : editor(r)
+                          }
+                        >
+                          Edit
+                        </button>
+                      )}
+                    {[
+                      "customers",
+                      "items",
+                      "vendors",
+                      "projects",
+                      "drafts",
+                    ].includes(k) &&
+                      ["Active", "Draft"].includes(r.state) && (
+                        <button
+                          onClick={() =>
+                            confirm("Remove this " + singular[k] + "?") &&
+                            b.run(() => api.delete("/business/records/" + r.id))
+                          }
+                        >
+                          Delete
+                        </button>
+                      )}
+                    {k === "recurring" &&
+                      r.state === "Active" &&
+                      r.data.next <= today() && (
+                        <button
+                          onClick={() =>
+                            confirm("Issue the next invoice now?") &&
+                            b.run(
+                              () => api.post("/business/run/" + r.id),
+                              (v) => nav("/invoices/" + v.id),
+                            )
+                          }
+                        >
+                          Run now
+                        </button>
+                      )}
+                    {k === "quotes" && ["Draft", "Sent"].includes(r.state) && (
                       <button
+                        disabled={b.busy}
                         onClick={() =>
-                          docs.includes(k) ? launch(r, "edit") : editor(r)
-                        }
-                      >
-                        Edit
-                      </button>
-                    )}
-                  {[
-                    "customers",
-                    "items",
-                    "vendors",
-                    "projects",
-                    "drafts",
-                  ].includes(k) &&
-                    ["Active", "Draft"].includes(r.state) && (
-                      <button
-                        onClick={() =>
-                          confirm("Remove this " + singular[k] + "?") &&
-                          b.run(() => api.delete("/business/records/" + r.id))
-                        }
-                      >
-                        Delete
-                      </button>
-                    )}
-                  {k === "recurring" &&
-                    r.state === "Active" &&
-                    r.data.next <= today() && (
-                      <button
-                        onClick={() =>
-                          confirm("Issue the next invoice now?") &&
+                          confirm(
+                            "Email a portal link to " +
+                              (b.find(r.data.details.contact)?.data.email ||
+                                "the customer") +
+                              "?",
+                          ) &&
                           b.run(
-                            () => api.post("/business/run/" + r.id),
-                            (v) => nav("/invoices/" + v.id),
+                            () => api.post("/business/quote-email/" + r.id),
+                            () => b.err("Quote emailed."),
                           )
                         }
                       >
-                        Run now
+                        Email quote
                       </button>
                     )}
-                  {k === "quotes" && ["Draft", "Sent"].includes(r.state) && (
-                    <button
-                      disabled={b.busy}
-                      onClick={() =>
-                        confirm(
-                          "Email a portal link to " +
-                            (b.find(r.data.details.contact)?.data.email ||
-                              "the customer") +
-                            "?",
-                        ) &&
-                        b.run(
-                          () => api.post("/business/quote-email/" + r.id),
-                          () => b.err("Quote emailed."),
-                        )
-                      }
-                    >
-                      Email quote
-                    </button>
-                  )}
-                  {transitions[k]?.[r.state]?.map((s) => (
-                    <button
-                      key={s}
-                      disabled={b.busy}
-                      onClick={() =>
-                        confirm("Record status as " + s + "?") &&
-                        b.run(() =>
-                          api.post("/business/records/" + r.id + "/" + s),
-                        )
-                      }
-                    >
-                      Mark {s}
-                    </button>
-                  ))}
-                  {k==="quotes" && r.state==="Accepted" && !r.data.proforma_id &&
-                    <button onClick={()=>launch(r,"proforma")}>Create proforma</button>}
-                  {!r.data.proforma_id && (["Accepted", "Delivered", "Received"].includes(r.state) ||
-                    (k === "drafts" && r.state === "Draft") ||
-                    (r.data.billable &&
-                      ["Active", "Approved"].includes(r.state) &&
-                      (k !== "time" || r.state === "Approved"))) && (
-                    <button onClick={() => launch(r, "convert")}>
-                      Convert to invoice <ArrowRight size={14} />
-                    </button>
-                  )}
-                </>
-              )}
-            </div>,
-          ])}
-        />
-      </div>
+                    {transitions[k]?.[r.state]?.map((s) => (
+                      <button
+                        key={s}
+                        disabled={b.busy}
+                        onClick={() =>
+                          confirm("Record status as " + s + "?") &&
+                          b.run(() =>
+                            api.post("/business/records/" + r.id + "/" + s),
+                          )
+                        }
+                      >
+                        Mark {s}
+                      </button>
+                    ))}
+                    {k === "quotes" &&
+                      r.state === "Accepted" &&
+                      !r.data.proforma_id && (
+                        <button onClick={() => launch(r, "proforma")}>
+                          Create proforma
+                        </button>
+                      )}
+                    {!r.data.proforma_id &&
+                      (["Accepted", "Delivered", "Received"].includes(
+                        r.state,
+                      ) ||
+                        (k === "drafts" && r.state === "Draft") ||
+                        (r.data.billable &&
+                          ["Active", "Approved"].includes(r.state) &&
+                          (k !== "time" || r.state === "Approved"))) && (
+                        <button onClick={() => launch(r, "convert")}>
+                          Convert to invoice <ArrowRight size={14} />
+                        </button>
+                      )}
+                  </>
+                )}
+              </div>,
+            ])}
+          />
+        </div>
+      )}
       {k === "projects" && <Tasks key={b.cid} b={b} />}
     </>
   );

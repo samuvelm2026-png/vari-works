@@ -68,7 +68,7 @@ export default function Recovery(){
   const Icon=[Mail,KeyRound,ShieldCheck,CircleCheck][step]
   return <div className="vr-page">
     <header><Link to="/login"><img src={logo} alt=""/>VariWorks</Link>
-      <Link to="/login"><ArrowLeft/> Back to sign in</Link></header>
+      <Link to="/signin"><ArrowLeft/> Back to sign in</Link></header>
     <main>
       <form onSubmit={submit} aria-busy={busy}>
         <div className="vr-steps" aria-label={'Step '+Math.min(step+1,3)+' of 3'}>
@@ -97,7 +97,7 @@ export default function Recovery(){
         {error && <small role="alert">{error}</small>}
         {step<3 ? <button className="vr-next" disabled={busy} type="submit">
           {busy?'Please wait…':['Send code','Verify code','Reset password'][step]} <ArrowRight/>
-        </button> : <Link to="/login" className="vr-next">Sign in <ArrowRight/></Link>}
+        </button> : <Link to="/signin" className="vr-next">Sign in <ArrowRight/></Link>}
         {step===1 && <aside><button type="button" disabled={busy} onClick={restart}>Change email</button>
           <button type="button" disabled={busy||seconds>0} onClick={e=>submit(e,true)}>{seconds?'Resend in '+seconds+'s':'Resend code'}</button></aside>}
         {step===2 && <aside><button type="button" disabled={busy} onClick={restart}>Start again</button></aside>}

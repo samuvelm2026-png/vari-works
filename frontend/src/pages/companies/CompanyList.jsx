@@ -1,6 +1,7 @@
 import Skeleton from "../../components/ui/Skeleton";
 import SearchField from '../../components/ui/SearchField'
-import { useState } from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
+import { useEffect, useState } from 'react'
 import { useCompany } from '../../context/CompanyContext'
 import { companiesApi } from '../../api/companies'
 import { PageHeader, Card, Table, Badge, ErrorBanner,  } from '../../components/ui/Primitives'
@@ -25,6 +26,14 @@ export default function CompanyList() {
     setShowForm(true)
     setError('')
   }
+
+  const location = useLocation()
+  const navigate = useNavigate()
+  useEffect(() => {
+    if (!location.state?.createCompany) return
+    startCreate()
+    navigate('/companies', { replace: true, state: null })
+  }, [location.state, navigate])
 
   const startEdit = (company) => {
     setForm({

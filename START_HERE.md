@@ -1,3 +1,11 @@
+**Start with [SWITCH.md](SWITCH.md) and Setup-Switch.cmd for account and company switching.**
+
+For Samuvel and Nila on the same login, follow ONE-LOGIN.md first.
+
+# Current release
+
+Read [RELEASE.md](RELEASE.md) for the approved landing page, workspace changes, database migration and test results. The earlier upgrade notes below describe previous versions.
+
 Read [PHASE1.md](PHASE1.md) first for the latest 15 upgrades and test guide.
 
 **23 December update** — Read [BOOKS_UPDATE.md](BOOKS_UPDATE.md) first for the upgrade, checks and known limits.
@@ -24,10 +32,10 @@ With the development mail override, open **http://localhost:8025** on the same c
 
 ## Customer account flows
 
-- Registration sends a verification link when SMTP is configured. Visit the link and select Verify email. For existing accounts, Resend verification email is available on the login page. Verification records address ownership; existing password accounts continue to sign in while awaiting verification.
+- Registration sends a verification link when SMTP is configured. Visit the link and select Verify email. For existing accounts, Resend verification email is available in Settings under Sign-in & security. Verification records address ownership; existing password accounts continue to sign in while awaiting verification.
 - Forgot password sends a 20-minute one-time link. The verification link is valid for 24 hours. New links replace earlier links of the same kind; repeat requests are throttled. Resetting the password invalidates previous access and refresh tokens.
 - The remember-me checkbox selects persistent local storage. Otherwise the login session uses the tab's session storage. Signing out clears both.
-- Set GOOGLE_CLIENT_ID on the server using a Google Identity Services Web client. Add the exact frontend origins in the Google Cloud console. For local Docker, set GOOGLE_CLIENT_ID in backend/.env and run `docker compose up -d --force-recreate api`. Use http://localhost:5173 as the local authorized JavaScript origin. For production, register the exact HTTPS frontend origin and use the corresponding Web client ID in deploy/production.env. The customer login shows Continue with Google and its availability. A configured deployment renders the Google Identity Services button. The backend verifies the signed token and uses its subject for identity. Existing password users confirm their password before linking. Administrators and support operators sign in with their VariWork password.
+- Set GOOGLE_CLIENT_ID on the server using a Google Identity Services Web client. Add the exact frontend origins in the Google Cloud console. For local Docker, set GOOGLE_CLIENT_ID in backend/.env and run `docker compose up -d --force-recreate api`. Use http://localhost:5173 as the local authorized JavaScript origin. For production, register the exact HTTPS frontend origin and use the corresponding Web client ID in deploy/production.env. The sign-in page shows Continue with Google when a client ID is configured. A configured deployment renders the Google Identity Services button. The backend verifies the signed token and uses its subject for identity. Existing password users confirm their password before linking. Administrators and support operators sign in with their VariWork password.
 - With real email, set EMAIL_PROVIDER=smtp, FRONTEND_ORIGIN, SMTP_HOST, SMTP_PORT, SMTP_FROM and, if required, SMTP_USER and SMTP_PASSWORD. Use starttls or ssl in production. Verify the sender with the provider and test actual inbox delivery. Provider failures are recorded in API logs; users can request another link.
 
 ## Original bill storage

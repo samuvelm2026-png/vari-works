@@ -1,0 +1,5 @@
+direction,invoice_date,party_name,party_gstin,description,hsn_sac,quantity,unit,rate,discount_percent,gst_rate
+sales,2027-01-01,Kurinji Books,,Poster layout,998314,1,NOS,1500,0,18
+sales,2027-01-01,Marina Crafts,,Poster layout,998314,1,NOS,1500,0,18
+sales,2027-01-01,Thendral Foods,,Poster layout,998314,1,NOS,1500,0,18
+sales,2027-01-01,Lotus Textiles,,Poster layout,998314,1,NOS,1500,0,18

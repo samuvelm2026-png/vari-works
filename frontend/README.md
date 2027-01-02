@@ -1,3 +1,5 @@
+**Start with [SWITCH.md](SWITCH.md) and Setup-Switch.cmd for account and company switching.**
+
 # VARI Works Frontend
 
 React + Vite + Tailwind frontend for the VARI Works GST backend. Covers every module the backend exposes: auth, companies, invoices, GST returns, ITC reconciliation, payments/challan, e-invoice/e-way bill, OCR bill scanner, bulk upload, compliance calendar, reports, and audit log.

@@ -114,7 +114,7 @@ export default function Register() {
             </button>
           </form>
           <div className="vl-new">
-            Already have an account? <Link to="/login">Sign in</Link>
+            Already have an account? <Link to="/signin">Sign in</Link>
           </div>
         </section>
       )}

@@ -1,4 +1,3 @@
-import {useLanguage} from "../locale/Language";
 import { useState, useContext, useRef, useEffect } from "react";
 import {
   Search,
@@ -9,7 +8,12 @@ import {
   CreditCard,
   ArrowLeft,
 } from "lucide-react";
-import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
+import {
+  Link,
+  useLocation,
+  useNavigate,
+  useSearchParams,
+} from "react-router-dom";
 import { Preferences } from "./WorkspaceTools";
 import { useCompany } from "../context/CompanyContext";
 import { useAuth } from "../context/AuthContext";
@@ -17,7 +21,6 @@ import { useBook } from "../business/shared";
 import { api } from "../api/client";
 
 export function Jump({ groups, admin, onChoose }) {
-  const {t,code}=useLanguage()
   const [q, set] = useState(""),
     [open, toggle] = useState(false),
     [idx, focus] = useState(0);
@@ -42,7 +45,6 @@ export function Jump({ groups, admin, onChoose }) {
   );
   const rank = ({ label, group }) => {
     const s = label.toLowerCase();
-    if(key && t(label).toLowerCase().startsWith(key)) return 1;
     return s === key
       ? 0
       : s.startsWith(key)
@@ -84,7 +86,7 @@ export function Jump({ groups, admin, onChoose }) {
         aria-controls="pages"
         aria-expanded={open}
         aria-activedescendant={open && matches[idx] ? "jump-" + idx : undefined}
-        placeholder={code==="en"?"Search or jump to a page…":t("Search")+"…"}
+        placeholder="Search or jump to a page…"
         value={q}
         onFocus={() => toggle(true)}
         onClick={() => toggle(true)}
@@ -96,7 +98,10 @@ export function Jump({ groups, admin, onChoose }) {
         }}
         onKeyDown={(e) => {
           if (e.key === "Escape") input.current.blur();
-          if (e.key === "Enter" && open) { e.preventDefault(); go(matches[idx]); }
+          if (e.key === "Enter" && open) {
+            e.preventDefault();
+            go(matches[idx]);
+          }
           if (["ArrowDown", "ArrowUp"].includes(e.key)) {
             e.preventDefault();
             toggle(true);
@@ -120,7 +125,7 @@ export function Jump({ groups, admin, onChoose }) {
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => go(i)}
             >
-              {t(i.label)}
+              {i.label}
               <small>{i.group}</small>
             </button>
           ))}
@@ -131,16 +136,16 @@ export function Jump({ groups, admin, onChoose }) {
   );
 }
 export function Gear({ compact = false }) {
-  const {t}=useLanguage()
   return (
     <Link
-      aria-label={t("Settings")}
-      title={t("Settings")}
+      aria-label="Settings"
+      title="Settings"
       to="/settings"
       className="vw-nav-settings"
       aria-current={useLocation().pathname === "/settings" ? "page" : undefined}
     >
-      <Settings size={18} />{!compact && t("Settings")}
+      <Settings size={18} />
+      {!compact && "Settings"}
     </Link>
   );
 }
@@ -168,7 +173,22 @@ export function SettingsPage() {
   const editable = !user.is_admin && !user.is_support;
   async function save(e) {
     e.preventDefault();
-    const data = Object.fromEntries(new FormData(e.target));
+    const form = e.currentTarget;
+    const data = Object.fromEntries(new FormData(form));
+    if (editable) {
+      const phone = data.phone_number.trim().replace(/[ ()-]/g, "");
+      const number = phone.startsWith("+") ? phone : "+91" + phone;
+      if (
+        number !== "+91" &&
+        !(number.startsWith("+91") ? /^\+91\d{10}$/ : /^\+\d{7,15}$/).test(
+          number,
+        )
+      ) {
+        note("Enter 10 digits after +91 or include another country code.");
+        return;
+      }
+      data.phone_number = number;
+    }
     lock(true);
     note("");
     try {
@@ -177,13 +197,18 @@ export function SettingsPage() {
           "/auth/profile",
           {
             full_name: data.full_name.trim(),
-            phone_number: data.phone_number.trim(),
+            location: data.city.trim(),
+            phone_number:
+              data.phone_number.trim() === "+91"
+                ? ""
+                : data.phone_number.replace(/\s/g, ""),
           },
           { useCompany: false },
         );
         await refreshUser();
       }
       change({ job: data.job });
+      delete form.dataset.modified;
       note("Profile saved");
     } catch (e) {
       note(e.message);
@@ -215,7 +240,7 @@ export function SettingsPage() {
         <h2 className="my-3 text-lg font-semibold">{labels[tab]}</h2>
         <div className="vw-panel">
           {tab === 0 && (
-            <form onSubmit={save}>
+            <form key={c?.id} onSubmit={save}>
               <h2>Your profile</h2>
               {row(
                 "Name",
@@ -234,7 +259,17 @@ export function SettingsPage() {
                 <input
                   name="phone_number"
                   className="input"
-                  defaultValue={user.phone_number}
+                  aria-label="Phone"
+                  defaultValue={
+                    user.phone_number?.startsWith("+") &&
+                    !user.phone_number.startsWith("+91")
+                      ? user.phone_number
+                      : "+91 " +
+                        (user.phone_number || "").replace(
+                          /^([+]91|91(?=\d{10}$))\s*/,
+                          "",
+                        )
+                  }
                   type="tel"
                   maxLength={20}
                   disabled={!editable}
@@ -255,7 +290,17 @@ export function SettingsPage() {
                   {c?.legal_name || "Choose company"} →
                 </Link>,
               )}
-              {row("Location", c?.city)}
+              {row(
+                "Location",
+                <input
+                  className="input"
+                  name="city"
+                  aria-label="Location"
+                  maxLength={100}
+                  disabled={!editable}
+                  defaultValue={user.location ?? c?.city ?? ""}
+                />,
+              )}
               {row(
                 "Company logo",
                 <div className="flex items-center gap-3">
@@ -324,19 +369,20 @@ export function SettingsPage() {
                   onChange={(e) => change({ deadlines: e.target.checked })}
                 />,
               )}
-              <button
-                className="btn-secondary"
-                onClick={() =>
-                  change({
-                    spacing: "compact",
-                    months: 6,
-                    count: 5,
-                    deadlines: true,
-                  })
-                }
-              >
-                Reset preferences
-              </button>
+              {row(
+                "Appearance",
+                <div className="themes">
+                  {["light", "dark"].map((t) => (
+                    <button
+                      key={t}
+                      aria-pressed={(prefs.theme || "light") === t}
+                      onClick={() => change({ theme: t })}
+                    >
+                      {t === "dark" ? "Dark mode" : "Light mode"}
+                    </button>
+                  ))}
+                </div>,
+              )}
               <div className="vw-links mt-4">
                 {[
                   "companies",

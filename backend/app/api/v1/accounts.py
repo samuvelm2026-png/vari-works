@@ -1,3 +1,4 @@
+from pathlib import Path
 import hmac
 from fastapi import Response
 import secrets
@@ -40,7 +41,7 @@ class GoogleLogin(BaseModel):
 
 @router.get("/options")
 def options():
-    return {"mail": enabled(), "google_client_id": settings.GOOGLE_CLIENT_ID}
+    return {"local_demo": settings.APP_ENV == "local-switch" and Path("/tmp/variworks-fresh").exists(), "mail": enabled(), "google_client_id": settings.GOOGLE_CLIENT_ID}
 
 
 async def request_link(body, purpose, db, background):

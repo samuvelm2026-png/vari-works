@@ -99,7 +99,7 @@ export default function AccountAction({ action }) {
             </button>
           </form>
         )}
-        <Link className="mt-5 block text-sm text-brand-700" to="/login">
+        <Link className="mt-5 block text-sm text-brand-700" to="/signin">
           Back to sign in
         </Link>
       </section>

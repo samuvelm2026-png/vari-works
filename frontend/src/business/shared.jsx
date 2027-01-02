@@ -132,7 +132,7 @@ export function balances(invoices, ledger) {
     };
   });
 }
-export function useBook() {
+export function useBook(refreshToken = false) {
   const { activeCompanyId, activeCompany } = useCompany();
   const [book, set] = useState(null),
     [error, err] = useState(""),
@@ -140,6 +140,7 @@ export function useBook() {
     [busy, lock] = useState(false);
   useEffect(() => {
     let alive = true;
+    err("");
     if (activeCompanyId)
       api
         .get("/business")
@@ -153,7 +154,7 @@ export function useBook() {
         })
         .catch((e) => alive && err(errorText(e)));
     return () => (alive = false);
-  }, [activeCompanyId, version]);
+  }, [activeCompanyId, version, refreshToken]);
   const data = book?.cid === activeCompanyId ? book : null;
   async function run(fn, then) {
     if (busy) return;
@@ -162,6 +163,7 @@ export function useBook() {
     try {
       const value = await fn();
       refresh((v) => v + 1);
+      window.dispatchEvent(new Event("vw:book-change"));
       then?.(value);
     } catch (e) {
       err(errorText(e));
@@ -169,13 +171,19 @@ export function useBook() {
       lock(false);
     }
   }
-  const records = data?.records || [],
+  const raw = Array.isArray(data?.records) ? data.records : [];
+  const records = raw.filter(
+      (r) => r?.data && typeof r.data === "object" && !Array.isArray(r.data),
+    ),
     list = (k) => records.filter((x) => x.kind === k);
   return {
     legalName: activeCompany?.legal_name,
     ready: !!data,
     owner: data?.role === "owner",
     write: ["accountant", "owner"].includes(data?.role),
+    invalidRecords: raw.filter(
+      (r) => !r?.data || typeof r.data !== "object" || Array.isArray(r.data),
+    ),
     records,
     list,
     find: (id) => records.find((x) => x.id === id),

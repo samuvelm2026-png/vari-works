@@ -36,20 +36,19 @@ export default function App() {
     <AuthProvider>
       <Routes>
         <Route path="/forgot-password" element={<Recovery />} />
-        {[
-          "reset-password",
-          "verify-email",
-          "resend-verification",
-        ].map((action) => (
-          <Route
-            key={action}
-            path={"/" + action}
-            element={<AccountAction key={action} action={action} />}
-          />
-        ))}
+        {["reset-password", "verify-email", "resend-verification"].map(
+          (action) => (
+            <Route
+              key={action}
+              path={"/" + action}
+              element={<AccountAction key={action} action={action} />}
+            />
+          ),
+        )}
         <Route path="/admin/login" element={<AdminLogin />} />
         <Route path="/admin/:section" element={<Admin />} />
         <Route path="/admin" element={<Admin />} />
+        <Route path="/signin" element={<Login />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
 

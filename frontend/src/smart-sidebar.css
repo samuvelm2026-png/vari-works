@@ -414,6 +414,9 @@
     color: white;
   }
   .sl-search > div > button {
+    /* Keep the close target above the positioned search field. */
+    z-index: 1;
+    cursor: pointer;
     top: 18px;
   }
   .sl-search .jumpBox {
@@ -430,6 +433,12 @@
   }
   .sl-search .jumpBox kbd {
     margin-right: 48px;
+  }
+  @media (max-width: 1000px) {
+    /* The shortcut label is hidden at these widths. */
+    .sl-search .jumpBox input {
+      margin-right: 48px;
+    }
   }
   .sl-search .jumpBox #pages {
     position: static;

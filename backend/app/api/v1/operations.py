@@ -425,6 +425,7 @@ async def inbox(membership=Depends(member), actor=USER, db=DB):
         else []
     )
     return dict(
+        read_keys=list((await db.scalars(text("SELECT notice_key FROM notification_reads WHERE company_id=:cid AND user_id=:uid"), p)).all()),
         tickets=tickets, reminders=reminders, approvals=approvals, role=membership.role
     )
 
@@ -557,3 +558,21 @@ async def filing(
     )
     await db.commit()
     return {"status": status}
+
+
+class ReadNotices(BaseModel):
+    keys: list[str] = Field(min_length=1, max_length=500)
+
+
+@router.post("/workspace/notifications/read")
+async def mark_read(payload: ReadNotices, membership=Depends(member), actor=USER, db=DB):
+    keys = set(payload.keys)
+    if any(not key.strip() or len(key) > 180 or "\x00" in key for key in keys):
+        raise HTTPException(422, "Invalid notification key")
+    await db.execute(
+        text("""INSERT INTO notification_reads (user_id, company_id, notice_key)
+                VALUES (:uid, :cid, :key) ON CONFLICT DO NOTHING"""),
+        [dict(uid=actor.id, cid=membership.company_id, key=key) for key in sorted(keys)],
+    )
+    await db.commit()
+    return {"read": sorted(keys)}

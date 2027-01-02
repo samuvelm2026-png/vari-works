@@ -1,67 +1,161 @@
-import {useLanguage} from "../locale/Language";
-import {NewsPanel,NewsToast,useUpdates} from "./Updates";
-import { Notices } from "../business/Tools";
-import Skeleton from "../components/ui/Skeleton";
+import AccountSwitcher from "./AccountSwitcher";
+import { createPortal } from "react-dom";
+import { useBook } from "../business/shared";
+import { noticeItems } from "../business/Tools";
+
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Bell, BookOpen, CircleHelp, X, LogOut, Building2 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { api } from "../api/client";
 
-function Notifications({ companyId, close }) {
+function Alerts({ companyId, close, open, panel }) {
+  const [revision, bump] = useState(0);
+  useEffect(() => {
+    const updated = () => bump((n) => n + 1);
+    window.addEventListener("vw:book-change", updated);
+    return () => window.removeEventListener("vw:book-change", updated);
+  }, []);
+  const b = useBook(revision + ":" + String(panel === "Notifications"));
   const [inbox, setInbox] = useState(null);
-  const [error, setError] = useState(false);
+  const [onlyUnread, filterUnread] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [failure, report] = useState("");
   useEffect(() => {
     if (!companyId) return;
-    let current = true;
-    api
-      .get("/workspace/inbox")
-      .then((data) => current && setInbox(data))
-      .catch(() => current && setError(true));
+    let active = true;
+    function load() {
+      api
+        .get("/workspace/inbox")
+        .then((v) => {
+          if (active)
+            setInbox((old) => ({
+              ...v,
+              read_keys: [
+                ...new Set([...(old?.read_keys || []), ...(v.read_keys || [])]),
+              ],
+            }));
+        })
+        .catch(() => {
+          if (active) setInbox((old) => ({ ...old, error: true }));
+        });
+    }
+    load();
+    window.addEventListener("focus", load);
     return () => {
-      current = false;
+      active = false;
+      window.removeEventListener("focus", load);
     };
-  }, [companyId]);
-  if (!companyId)
-    return (
-      <Link onClick={close} to="/companies">
-        Select an active company to see reminders.
-      </Link>
-    );
-  const reminders = inbox?.reminders || [];
-  const count = inbox?.approvals?.length || 0;
+  }, [companyId, panel]);
+  const messages = [
+    ...noticeItems(b),
+    ...(inbox?.reminders || []).map((r) => ({
+      key: "r" + r.id + r.at,
+      text: r.form + " · " + r.period,
+      day: String(r.at || "").slice(0, 10),
+      path: "/support",
+    })),
+    ...(inbox?.approvals || []).map((a) => ({
+      key: "a" + a.id,
+      text: "Role approval requested · " + a.email,
+      day: "Pending",
+      path: "/support",
+    })),
+  ].sort((a, b) => a.day.localeCompare(b.day));
+  const read = new Set(inbox?.read_keys || []);
+  const unseen = messages.filter((m) => !read.has(m.key));
+  async function mark(ids) {
+    if (saving) return;
+    setSaving(true);
+    report("");
+    try {
+      for (let i = 0; i < ids.length; i += 500) {
+        const { read: confirmed } = await api.post(
+          "/workspace/notifications/read",
+          { keys: ids.slice(i, i + 500) },
+        );
+        setInbox((old) => ({
+          ...old,
+          read_keys: [...new Set([...(old?.read_keys || []), ...confirmed])],
+        }));
+      }
+    } catch {
+      report("Could not save read status. Please try again.");
+    } finally {
+      setSaving(false);
+    }
+  }
   return (
-    <div className="space-y-4 text-sm">
-      <Notices key={companyId} close={close} />
-      {error ? (
-        <p role="alert">Unable to load notifications. Reopen to retry.</p>
-      ) : !inbox ? (
-        <Skeleton variant="panel" />
-      ) : !count && !reminders.length ? (
-        <p>No additional compliance reminders or approvals.</p>
-      ) : (
-        <>
-          {count > 0 && (
-            <p className="font-semibold">Pending role approvals ({count})</p>
-          )}
-          {reminders.map((r) => (
-            <div className="rounded-xl bg-brand-50 p-4" key={r.id}>
-              <strong>{r.form} reminder</strong>
-              <p>Period {r.period}</p>
-              <time className="text-xs text-slate-600">
-                {new Date(r.at).toLocaleString("en-IN")}
-              </time>
+    <>
+      <button
+        className="alertBell"
+        aria-label="Notifications"
+        onClick={() => open("Notifications")}
+      >
+        <Bell size={21} />
+        {inbox && unseen.length > 0 && <sup>{unseen.length}</sup>}
+      </button>
+      {panel === "Notifications" &&
+        createPortal(
+          <div className="alerts">
+            <div>
+              <b>{unseen.length} unread</b>
+              <button
+                disabled={saving || !unseen.length || !inbox || !b.ready}
+                onClick={() => mark(unseen.map((m) => m.key))}
+              >
+                Mark all as read
+              </button>
             </div>
-          ))}
-        </>
-      )}
-      <Link className="btn-secondary" onClick={close} to="/support">
-        Support &amp; reminders
-      </Link>
-    </div>
+            {failure && <p role="alert">{failure}</p>}
+            {!companyId
+              ? "Select a company"
+              : b.error || inbox?.error
+                ? "Some notifications could not load"
+                : !b.ready || !inbox
+                  ? "Loading…"
+                  : !messages.length
+                    ? "No notifications"
+                    : null}
+            {messages.length > 0 && (
+              <button
+                className="filterRead"
+                aria-pressed={onlyUnread}
+                onClick={() => filterUnread((v) => !v)}
+              >
+                {onlyUnread ? "Show all" : "Unread only"}
+              </button>
+            )}
+            {(onlyUnread ? unseen : messages).map((m) => (
+              <div key={m.key}>
+                <Link
+                  to={m.path}
+                  onClick={() => {
+                    if (!read.has(m.key)) mark([m.key]);
+                    close();
+                  }}
+                >
+                  <small>{m.day}</small>
+                  {m.text}
+                </Link>
+                {read.has(m.key) ? (
+                  <span>✓ Read</span>
+                ) : (
+                  <button disabled={saving} onClick={() => mark([m.key])}>
+                    Mark as read
+                  </button>
+                )}
+              </div>
+            ))}
+            <Link to="/support" onClick={close}>
+              Support & reminders →
+            </Link>
+          </div>,
+          document.getElementById("alertSlot"),
+        )}
+    </>
   );
 }
-
 const guides = [
   [
     "Choose a company",
@@ -101,8 +195,6 @@ const answers = [
 export default function AccountMenu({ workspace, onLogout }) {
   const { user } = useAuth();
   const navigate = useNavigate();
-  const news=useUpdates(user?.id,!!workspace);
-  const {t}=useLanguage();
   const dialog = useRef(null);
   const [panel, setPanel] = useState("");
   const open = (name) => {
@@ -114,26 +206,34 @@ export default function AccountMenu({ workspace, onLogout }) {
     user?.email ||
     "V")[0].toUpperCase();
   const active = workspace?.activeCompany;
-  const companies = workspace?.companies.filter((c) => c.is_active) || [];
+
   return (
     <>
-      {workspace && (
-        <button
-          className="grid h-10 w-10 place-items-center rounded-full text-brand-800 hover:bg-white"
-          style={{position:"relative",color:"white"}} aria-label={t("Notifications")}
-          onClick={() => {news.show(null);news.select("Workspace");open("Notifications")}}
-        >
-          <Bell size={21} />{news.unread.length>0&&<span className="vwUnread">{news.unread.length}</span>}
+      {active && (
+        <button type="button" onClick={() => open("Profile")}
+          aria-label={"Switch account, current company " + active.legal_name}
+          title={active.legal_name}
+          className="hidden lg:flex items-center gap-2 rounded-lg border border-white/30 px-3 py-2 text-xs font-medium text-white hover:bg-white/10">
+          <Building2 size={15} />
+          <span className="max-w-[12vw] truncate">{active.legal_name}</span>
         </button>
+      )}
+      {workspace && (
+        <Alerts
+          key={active?.id}
+          companyId={active?.id}
+          open={open}
+          close={close}
+          panel={panel}
+        />
       )}
       <button
         className="account-initial shrink-0"
-        aria-label="Account menu"
+        aria-label="Account menu" title={active?.legal_name || user?.email}
         onClick={() => open("Profile")}
       >
         {initial}
       </button>
-      {workspace&&!panel&&<NewsToast news={news} open={()=>open("Notifications")}/>}
       <dialog
         ref={dialog}
         aria-label={panel}
@@ -148,7 +248,7 @@ export default function AccountMenu({ workspace, onLogout }) {
         }}
       >
         <div className="flex items-center justify-between border-b px-6 py-4">
-          <h2 className="text-lg font-semibold">{t(panel)}</h2>
+          <h2 className="text-lg font-semibold">{panel}</h2>
           <button
             aria-label="Close panel"
             onClick={close}
@@ -158,9 +258,7 @@ export default function AccountMenu({ workspace, onLogout }) {
           </button>
         </div>
         <div className="space-y-6 p-6 text-sm [overflow-wrap:anywhere]">
-          {panel === "Notifications" && (
-            <NewsPanel news={news}><Notifications companyId={active?.id} close={close} /></NewsPanel>
-          )}
+          <div id="alertSlot" hidden={panel !== "Notifications"} />
           {panel === "Profile" && (
             <>
               <div className="flex items-center gap-3">
@@ -170,47 +268,11 @@ export default function AccountMenu({ workspace, onLogout }) {
                   <p>{user?.email}</p>
                 </div>
               </div>
-              <p className="text-slate-600">
-                User ID
-                <br />
-                <span className="text-xs text-slate-900">{user?.id}</span>
-              </p>
+              <AccountSwitcher workspace={workspace} close={close} />
               {workspace && (
                 <>
-                  <section className="space-y-3 rounded-xl bg-brand-50 p-4">
-                    <label
-                      htmlFor="company-choice"
-                      className="flex items-center gap-2 font-semibold"
-                    >
-                      <Building2 size={18} /> Active company
-                    </label>
-                    {companies.length ? (
-                      <select
-                        id="company-choice"
-                        className="input"
-                        value={active?.id || ""}
-                        onChange={(e) => {
-                          workspace.selectCompany(e.target.value);
-                          navigate("/");
-                          close();
-                        }}
-                      >
-                        {companies.map((c) => (
-                          <option value={c.id} key={c.id}>
-                            {c.legal_name} ({c.gstin})
-                          </option>
-                        ))}
-                      </select>
-                    ) : (
-                      <p>No active company</p>
-                    )}
-                    {active && (
-                      <p>
-                        <strong>{active.legal_name}</strong>
-                        <br />
-                        GSTIN {active.gstin || "Unavailable"}
-                      </p>
-                    )}
+                  <section className="flex flex-wrap gap-4">
+                    {user?.is_admin && <Link className="font-semibold text-brand-700" to="/admin" onClick={close}>Administration</Link>}
                     <Link
                       className="inline-block font-semibold text-brand-700"
                       to="/companies"

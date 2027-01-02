@@ -1,7 +1,38 @@
-import {useLanguage} from "../locale/Language";
-import {LanguageProvider,LanguageMenu} from "../locale/Language";
+import { Component } from "react";
+import { Link } from "react-router-dom";
+class PageGuard extends Component {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  render() {
+    return this.state.failed ? (
+      <section className="vw-panel">
+        <h2>This page could not load</h2>
+        <button
+          className="btn-secondary"
+          onClick={() => this.setState({ failed: false })}
+        >
+          Retry
+        </button>{" "}
+        <Link to="/">Back to dashboard</Link>
+      </section>
+    ) : (
+      this.props.children
+    );
+  }
+}
+import { Search } from "lucide-react";
 import SmartSidebar from "./SmartSidebar";
-import { PanelLeftClose, PanelLeftOpen, ChevronRight, ShoppingBag, Wallet, Landmark, Activity as Pulse } from "lucide-react";
+import {
+  PanelLeftClose,
+  PanelLeftOpen,
+  ChevronRight,
+  ShoppingBag,
+  Wallet,
+  Landmark,
+  Activity as Pulse,
+} from "lucide-react";
 import { groups } from "../business/shared";
 import AccountMenu from "./AccountMenu";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -84,10 +115,14 @@ const NAV_SECTIONS = [
 ];
 
 // Keep all accounting pages in Jump and page titles. Inventory owns their sidebar entry.
-const inventoryTabs = new Set(["accounts", "bank-reconciliation", "financials"]);
-const SIDEBAR_SECTIONS = NAV_SECTIONS.map(section => ({
+const inventoryTabs = new Set([
+  "accounts",
+  "bank-reconciliation",
+  "financials",
+]);
+const SIDEBAR_SECTIONS = NAV_SECTIONS.map((section) => ({
   ...section,
-  items: section.items.filter(item => !inventoryTabs.has(item.to.slice(1))),
+  items: section.items.filter((item) => !inventoryTabs.has(item.to.slice(1))),
 }));
 
 const NAV_ITEMS = NAV_SECTIONS.flatMap((s) => s.items);
@@ -98,25 +133,29 @@ function usePageTitle(companyId) {
   const [first = "", second] = pathname.split("/").filter(Boolean);
   const creating = first === "invoices" && second === "new";
   const kind = creating ? state?.kind : null;
-  const sectionKey = kind && !["issue","drafts"].includes(kind) ? kind : first;
-  let title = NAV_ITEMS.find(i => i.to === "/" + sectionKey)?.label || "Dashboard";
+  const sectionKey = kind && !["issue", "drafts"].includes(kind) ? kind : first;
+  let title =
+    NAV_ITEMS.find((i) => i.to === "/" + sectionKey)?.label || "Dashboard";
   if (first === "settings") title = "Settings";
   if (creating) {
-    const document = {proformas:"proforma invoice",quotes:"quote",orders:"purchase order",challans:"delivery challan",drafts:"draft"}[kind] || "invoice";
+    const document =
+      {
+        proformas: "proforma invoice",
+        quotes: "quote",
+        orders: "purchase order",
+        challans: "delivery challan",
+        drafts: "draft",
+      }[kind] || "invoice";
     title = (state?.editId ? "Edit " : "New ") + document;
   } else if (first === "invoices") {
     if (second) title = "Invoice details";
-    else if (new URLSearchParams(search).get("tab") === "drafts") title = "Invoice drafts";
+    else if (new URLSearchParams(search).get("tab") === "drafts")
+      title = "Invoice drafts";
   }
   return { title, sectionKey };
 }
 
 export default function Layout() {
-  const {user}=useAuth();
-  return <LanguageProvider key={user.id} userId={user.id}><Workspace/></LanguageProvider>
-}
-function Workspace(){
-  const {t}=useLanguage();
   const { user, logout } = useAuth();
   const workspace = useCompany();
   const [prefs, change] = usePreferences(user.id);
@@ -149,17 +188,25 @@ function Workspace(){
   const content = useRef(null);
   useLayoutEffect(() => {
     content.current.scrollTop = 0;
-    if (!document.activeElement?.closest(".workspace-sidebar")) content.current.focus({ preventScroll: true });
+    if (!document.activeElement?.closest(".workspace-sidebar"))
+      content.current.focus({ preventScroll: true });
   }, [pathname]);
   useEffect(() => {
     if (!navOpen) return;
-    const onKey = (e) => !document.querySelector("dialog[open]") && e.key === "Escape" && setNavOpen(false);
+    const onKey = (e) =>
+      !document.querySelector("dialog[open]") &&
+      e.key === "Escape" &&
+      setNavOpen(false);
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [navOpen]);
 
+  const [epoch, reload] = useState(0),
+    [pull, draw] = useState(0),
+    start = useRef(null);
   return (
     <div
+      data-theme={prefs.theme || "light"}
       data-spacing={prefs.spacing}
       className="flex h-[100dvh] overflow-hidden bg-surface print:block print:h-auto print:overflow-visible"
     >
@@ -173,12 +220,24 @@ function Workspace(){
 
       <div className="vw-dock" data-mini={collapsed}>
         {desktop && (
-          <button type="button" className="vw-dock-toggle"
+          <button
+            type="button"
+            className="vw-dock-toggle"
             aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
             title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-            aria-expanded={!collapsed} aria-controls={collapsed ? "workspace-navigation-compact" : "workspace-navigation"}
-            onClick={() => setCollapsed(value => !value)}>
-            {collapsed ? <PanelLeftOpen size={19}/> : <PanelLeftClose size={19}/>}
+            aria-expanded={!collapsed}
+            aria-controls={
+              collapsed
+                ? "workspace-navigation-compact"
+                : "workspace-navigation"
+            }
+            onClick={() => setCollapsed((value) => !value)}
+          >
+            {collapsed ? (
+              <PanelLeftOpen size={19} />
+            ) : (
+              <PanelLeftClose size={19} />
+            )}
           </button>
         )}
         <SmartSidebar
@@ -206,10 +265,20 @@ function Workspace(){
               <ChevronRight size={20} />
             </button>
           )}
-          <h1 className="vw-page-name" title={t(title)}>{t(title)}</h1>
+          <h1 className="vw-page-name" title={title}>
+            {title}
+          </h1>
+          <button
+            className="topJump"
+            aria-label="Jump to next page"
+            aria-keyshortcuts="Control+k Meta+k"
+            onClick={() => window.dispatchEvent(new Event("vw:jump"))}
+          >
+            <Search size={17} /> Jump to next… <kbd>Ctrl + K</kbd>
+          </button>
           <div className="vw-actions flex items-center gap-2">
-            <LanguageMenu/>
             <AccountMenu
+              key={epoch}
               workspace={workspace}
               onLogout={handleLogout}
             />
@@ -217,18 +286,73 @@ function Workspace(){
         </header>
 
         <main
-          data-invoice-detail={/^\/invoices\/(?!new(?:\/|$))[^/]+/.test(pathname)}
+          data-invoice-detail={/^\/invoices\/(?!new(?:\/|$))[^/]+/.test(
+            pathname,
+          )}
           ref={content}
+          style={{ overscrollBehaviorY: "contain" }}
+          onInputCapture={(e) => {
+            const form = e.target.closest("form");
+            if (form) form.dataset.modified = "true";
+          }}
+          onTouchStart={(e) => {
+            start.current =
+              pull >= 0 &&
+              !e.currentTarget.querySelector(
+                'form[data-modified], form:has([aria-label="Close form"]), form:has([type=file])',
+              ) &&
+              e.currentTarget.scrollTop <= 0 &&
+              e.touches.length === 1 &&
+              !e.target.closest("input,button,textarea,select,dialog,form")
+                ? e.touches[0].clientY
+                : null;
+          }}
+          onTouchMove={(e) => {
+            if (start.current != null) {
+              const delta = e.touches[0].clientY - start.current;
+              if (
+                e.touches.length !== 1 ||
+                delta < 0 ||
+                e.currentTarget.scrollTop > 0
+              ) {
+                start.current = null;
+                draw(0);
+              } else draw(Math.min(95, delta * 0.52));
+            }
+          }}
+          onTouchCancel={() => {
+            start.current = null;
+            draw(0);
+          }}
+          onTouchEnd={() => {
+            start.current = null;
+            if (pull >= 65) {
+              reload((v) => v + 1);
+              draw(-1);
+              setTimeout(() => draw(0), 900);
+            } else draw(0);
+          }}
           tabIndex={-1}
           className="outline-none flex-1 overflow-y-auto print:overflow-visible"
         >
+          {pull !== 0 && (
+            <div className="pull" style={{ height: pull < 0 ? 48 : pull }}>
+              {pull < 0
+                ? "Refreshing…"
+                : pull >= 65
+                  ? "Release to refresh"
+                  : "↓ Pull to refresh"}
+            </div>
+          )}
           {/* Keyed by top-level section so the fade replays between sections without remounting sub-routes. */}
           <div
-            key={pathname + workspace.activeCompanyId}
+            key={JSON.stringify([pathname, workspace.activeCompanyId, epoch])}
             className="mx-auto w-full max-w-[1560px] vw-route px-3 pb-6 pt-2 sm:px-5 lg:px-6"
           >
             <Preferences.Provider value={{ prefs, change }}>
-              <Outlet />
+              <PageGuard key={pathname}>
+                <Outlet />
+              </PageGuard>
             </Preferences.Provider>
           </div>
         </main>

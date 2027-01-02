@@ -35,6 +35,13 @@ def test_business():
         )
         c.headers["X-Company-Id"] = company["id"]
         assert call("/business")["role"] == "owner"
+        saved = c.patch("/api/v1/auth/profile", json=dict(full_name="Sam", phone_number="+919000000000", location=" Coimbatore "))
+        assert saved.json()["location"] == "Coimbatore"
+        assert call("/auth/me")["phone_number"] == "+919000000000"
+        for _ in range(2):
+            call("/workspace/notifications/read", {"keys": ["demo-one", "demo-one"]})
+        assert call("/workspace/inbox")["read_keys"] == ["demo-one"]
+        call("/workspace/notifications/read", {"keys": [""]}, error=True)
         customer = call(
             "/business/records/customers",
             dict(name="Buyer", state="33", portal=True, email=auth["email"]),

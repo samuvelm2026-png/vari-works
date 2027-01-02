@@ -10,7 +10,7 @@
   grid-template-columns: repeat(8, minmax(0, 1fr));
   gap: 9px;
 }
-.dash-kpis a,
+.dash-kpis article,
 .dash-box {
   border-radius: 15px;
   background: white;
@@ -18,7 +18,7 @@
   border: 1px solid var(--rule);
   min-width: 0;
 }
-.dash-kpis a {
+.dash-kpis article {
   display: flex;
   flex-direction: column;
   align-items: start;
@@ -27,12 +27,7 @@
     transform 0.18s,
     border-color 0.18s;
 }
-.dash-kpis a:hover,
-.dash-kpis a:focus-visible {
-  transform: translateY(-2px);
-  border-color: var(--plum);
-}
-.dash-kpis a > div {
+.dash-kpis article > div {
   display: flex;
   width: 100%;
   align-items: center;
@@ -241,10 +236,10 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .dash-box,
-  .dash-kpis a {
+  .dash-kpis article {
     padding: 13px;
   }
-  .dash-kpis a > div {
+  .dash-kpis article > div {
     margin-bottom: 5px;
   }
   .dash-head h2 {
@@ -253,4 +248,62 @@
   .dash-lower .vw-table td {
     padding: 4px 2px;
   }
+}
+
+.dash-home .snapshot-icon {
+  flex: none;
+  color: #7629a3;
+}
+.dash-home .snapshot .vw-metrics a > span {
+  justify-content: flex-start;
+  gap: 10px;
+}
+.dash-home .dash-due {
+  flex-wrap: nowrap;
+  gap: 12px;
+}
+.dash-home .dash-due strong {
+  margin-right: auto;
+  font-weight: 550;
+}
+.dash-home .dash-due time {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.dash-home .dash-head + .dash-due {
+  margin-top: 6px;
+}
+.dash-home .deadline-icon {
+  position: relative;
+  flex: none;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  width: 36px;
+  height: 37px;
+  margin-top: 3px;
+  border: 1px solid #cbb5dd;
+  border-top: 7px solid #b792d0;
+  border-radius: 5px;
+  box-shadow: 0 1px 2px #39175214;
+  line-height: 1.08;
+}
+.deadline-icon::before,
+.deadline-icon::after {
+  content: "";
+  position: absolute;
+  top: -11px;
+  width: 3px;
+  height: 7px;
+  border-radius: 2px;
+  background: #85529f;
+}
+.deadline-icon::before { left: 7px; }
+.deadline-icon::after { right: 7px; }
+.deadline-icon b { font-size: 13px; }
+.deadline-icon small { font-size: 10px; font-weight: 650; color: #602284; }
+[data-theme="dark"] .dash-home .snapshot-icon { color: #d9abff; }
+[data-theme="dark"] .dash-home .deadline-icon { border-color: #ac85d0; }
+@media (max-height: 650px) {
+  .dash-home .dash-due .deadline-icon { width: 32px; height: 33px; }
 }

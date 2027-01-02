@@ -27,6 +27,7 @@ class RefreshRequest(BaseModel):
 
 
 class UserResponse(BaseModel):
+    location: Optional[str] = None
     phone_number: Optional[str] = None
     id: UUID
     email: EmailStr

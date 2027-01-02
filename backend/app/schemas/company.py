@@ -47,6 +47,7 @@ class CompanyUpdate(BaseModel):
 
 
 class CompanyResponse(BaseModel):
+    local_source: Optional[str] = None
     id: UUID
     legal_name: str
     trade_name: Optional[str]

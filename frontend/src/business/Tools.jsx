@@ -217,18 +217,7 @@ export function Tasks({ b }) {
     </section>
   );
 }
-export function Notices({ close }) {
-  const b = useBook(),
-    [only, filter] = useState(false);
-  const { user } = useAuth();
-  const storageKey = "vw-alerts-" + b.cid + "-" + user?.id;
-  const [read, set] = useState(() => {
-    try {
-      return JSON.parse(sessionStorage.getItem(storageKey) || "[]");
-    } catch {
-      return [];
-    }
-  });
+export function noticeItems(b) {
   const messages = [];
   function add(id, day, text, path) {
     if (day && Date.parse(day) <= Date.parse(today()) + 7 * 86400000)
@@ -262,8 +251,8 @@ export function Notices({ close }) {
     .forEach((t) =>
       add(
         t.id,
-        t.data.details.due,
-        "Quote · " + t.data.invoice.party_name,
+        t.data.details?.due,
+        "Quote · " + t.data.invoice?.party_name,
         "/quotes",
       ),
     );
@@ -272,45 +261,5 @@ export function Notices({ close }) {
     .forEach((t) =>
       add(t.id, t.data.next, "Billing · " + t.data.name, "/recurring"),
     );
-  const unread = messages.filter((m) => !read.includes(m.key));
-  function save(ids) {
-    set(ids);
-    try {
-      sessionStorage.setItem(storageKey, JSON.stringify(ids));
-    } catch {}
-  }
-  if (!b.ready) return <p>{b.error || "Loading deadlines…"}</p>;
-  return (
-    <div>
-      <strong>Overdue & next 7 days · {unread.length} unread</strong>
-      <div className="vw-links">
-        <button onClick={() => filter(!only)}>
-          {only ? "Show all" : "Unread only"}
-        </button>
-        <button onClick={() => save(messages.map((x) => x.key))}>
-          Mark all read
-        </button>
-      </div>
-      {(only ? unread : messages)
-        .sort((a, b) => a.day.localeCompare(b.day))
-        .map((m) => (
-          <Link
-            key={m.key}
-            className="block p-3 mb-2 bg-purple-50 rounded-xl"
-            to={m.path}
-            onClick={() => {
-              save([...read, m.key]);
-              close();
-            }}
-          >
-            <b>
-              {!read.includes(m.key) ? "● " : ""}
-              {m.day < today() ? "Overdue" : "Due"} · {m.day}
-            </b>
-            <br />
-            {m.text}
-          </Link>
-        ))}
-    </div>
-  );
+  return messages;
 }

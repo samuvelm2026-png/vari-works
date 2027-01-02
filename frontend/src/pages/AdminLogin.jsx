@@ -37,7 +37,7 @@ export default function AdminLogin() {
         <label className="label">VariWorks password<input autoComplete="current-password" required type="password" className="input mt-1.5" value={password} onChange={e => setPassword(e.target.value)} /></label>
         <button className="btn-primary w-full" aria-busy={busy} disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>
       </form>
-      <Link to="/login" className="mt-5 block text-center text-sm text-brand-700">Customer sign in</Link>
+      <Link to="/signin" className="mt-5 block text-center text-sm text-brand-700">Customer sign in</Link>
     </section>
   </main>
 }

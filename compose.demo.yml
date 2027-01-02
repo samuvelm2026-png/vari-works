@@ -1,0 +1,58 @@
+name: variworks-nila
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: nila
+      POSTGRES_PASSWORD: local_nila
+      POSTGRES_DB: nila_demo
+    volumes:
+      - nila_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U nila -d nila_demo"]
+      interval: 3s
+      timeout: 5s
+      retries: 30
+  api:
+    build: ./backend
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+asyncpg://nila:local_nila@db:5432/nila_demo
+      DATABASE_URL_SYNC: postgresql+psycopg2://nila:local_nila@db:5432/nila_demo
+      APP_ENV: nila-demo
+      FRONTEND_ORIGIN: http://localhost:5174
+      ALLOWED_ORIGINS: http://localhost:5174,http://127.0.0.1:5174
+      PYTHONPATH: /app
+    volumes:
+      - ./demo:/demo:ro
+      - nila_files:/app/uploads
+    ports:
+      - "127.0.0.1:8011:8000"
+    command:
+      - sh
+      - -ec
+      - |
+        export JWT_SECRET_KEY=$$(python -c 'import secrets; print(secrets.token_hex(48))')
+        alembic upgrade head
+        python /demo/nila.py
+        exec uvicorn app.main:app --host 0.0.0.0 --port 8000
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/health',timeout=3)"]
+      interval: 4s
+      timeout: 5s
+      retries: 40
+  web:
+    build: ./frontend
+    depends_on:
+      api:
+        condition: service_healthy
+    environment:
+      VITE_NILA_DEMO: "true"
+      VITE_API_BASE_URL: http://127.0.0.1:8011/api/v1
+    ports:
+      - "127.0.0.1:5174:5173"
+volumes:
+  nila_data:
+  nila_files:

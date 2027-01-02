@@ -14,6 +14,9 @@ const TOKEN_KEY = 'vari_access_token'
 const REFRESH_KEY = 'vari_refresh_token'
 const COMPANY_KEY = 'vari_active_company_id'
 
+// Discard old parked sessions when upgrading.
+sessionStorage.removeItem('vari_other_sessions')
+let generation = 0
 function tokenStore() {
   return sessionStorage.getItem(TOKEN_KEY) ? sessionStorage : localStorage
 }
@@ -26,17 +29,20 @@ export function setTokens({access_token,refresh_token}, remember) {
   if (refresh_token) store.setItem(REFRESH_KEY,refresh_token)
 }
 export function clearTokens() {
+  generation++
+  refreshPromise = null
+  sessionStorage.removeItem(COMPANY_KEY)
   for (const store of [sessionStorage,localStorage]) {
     store.removeItem(TOKEN_KEY)
     store.removeItem(REFRESH_KEY)
   }
 }
 export function getActiveCompanyId() {
-  return localStorage.getItem(COMPANY_KEY)
+  return sessionStorage.getItem(COMPANY_KEY)
 }
 export function setActiveCompanyId(id) {
-  if (id) localStorage.setItem(COMPANY_KEY, id)
-  else localStorage.removeItem(COMPANY_KEY)
+  if (id) sessionStorage.setItem(COMPANY_KEY, id)
+  else sessionStorage.removeItem(COMPANY_KEY)
 }
 
 class ApiError extends Error {
@@ -51,6 +57,7 @@ class ApiError extends Error {
 let refreshPromise = null
 
 async function refreshAccessToken() {
+  const start = generation
   const refresh_token = getRefreshToken()
   if (!refresh_token) throw new ApiError(401, 'No refresh token')
 
@@ -63,11 +70,12 @@ async function refreshAccessToken() {
       .then(async (res) => {
         if (!res.ok) throw new ApiError(res.status, 'Refresh failed')
         const data = await res.json()
+        if (generation !== start || getRefreshToken() !== refresh_token) throw new Error("Session changed")
         setTokens(data)
         return data
       })
       .finally(() => {
-        refreshPromise = null
+        if (generation === start) refreshPromise = null
       })
   }
   return refreshPromise
@@ -80,12 +88,14 @@ async function refreshAccessToken() {
 export async function apiRequest(path, options = {}) {
   const { method = 'GET', body, headers = {}, useCompany = true, isForm = false, raw = false } = options
 
+  const start = generation
+  const companyId = useCompany ? getActiveCompanyId() : null
   const doFetch = async () => {
+    if (generation !== start) throw new Error("Session changed")
     const finalHeaders = { ...headers }
     const token = getAccessToken()
     if (token) finalHeaders['Authorization'] = `Bearer ${token}`
     if (useCompany) {
-      const companyId = getActiveCompanyId()
       if (companyId) finalHeaders['X-Company-Id'] = companyId
     }
     if (!isForm && body !== undefined) finalHeaders['Content-Type'] = 'application/json'
@@ -100,11 +110,13 @@ export async function apiRequest(path, options = {}) {
 
   let res = await doFetch()
 
+  if (generation !== start) throw new Error("Session changed")
   if (res.status === 401 && getRefreshToken() && path !== '/auth/refresh' && path !== '/auth/login' && path !== '/auth/admin-login' && path !== '/auth/google') {
     try {
       await refreshAccessToken()
       res = await doFetch()
     } catch {
+      if (generation !== start) throw new Error("Session changed")
       clearTokens()
       window.dispatchEvent(new Event('vw:expired'))
       throw new ApiError(401, 'Session expired')
